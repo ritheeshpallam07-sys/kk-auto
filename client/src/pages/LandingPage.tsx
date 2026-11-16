@@ -23,7 +23,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ navigate }) => {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3 bg-[#0B0B0D] text-white">
         <Loader2 className="w-8 h-8 animate-spin text-[#C6FF3D]" />
-        <p className="text-sm font-medium text-[#A1A1AA]">Checking session...</p>
+        <p className="text-sm font-medium text-[#A1A1AA]">Restoring session...</p>
       </div>
     );
   }

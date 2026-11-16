@@ -550,7 +550,7 @@ export const api = {
         method: 'POST',
         body: JSON.stringify(data)
       }),
-    me: () => request<User>('/auth/me'),
+    me: (timeoutMs = 7000) => request<User>('/auth/me', {}, timeoutMs),
     acceptTerms: (version = '1.0') =>
       request<User>('/auth/accept-terms', {
         method: 'POST',

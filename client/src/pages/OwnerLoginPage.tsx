@@ -8,6 +8,7 @@ import {
   ArrowRight,
   AlertCircle,
   ShieldCheck,
+  Loader2,
 } from 'lucide-react';
 
 interface OwnerLoginPageProps {
@@ -17,12 +18,19 @@ interface OwnerLoginPageProps {
 export const OwnerLoginPage: React.FC<OwnerLoginPageProps> = ({
   navigate,
 }) => {
-  const { login, logout } = useAuth();
+  const { user, login, logout, isLoading } = useAuth();
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // If already authenticated as admin, navigate directly to owner dashboard
+  useEffect(() => {
+    if (user && user.role === 'admin') {
+      navigate('/owner/dashboard');
+    }
+  }, [user, navigate]);
 
   useEffect(() => {
     // Proactively initialize CSRF token on admin portal load
@@ -55,6 +63,15 @@ export const OwnerLoginPage: React.FC<OwnerLoginPageProps> = ({
 
     navigate('/owner/dashboard');
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-[#0B0B0D] text-white safe-top safe-bottom">
+        <Loader2 className="w-8 h-8 animate-spin text-[#C6FF3D]" />
+        <p className="text-sm font-medium text-[#A1A1AA]">Verifying session...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen flex items-center justify-center py-8 sm:py-16 px-4 bg-[#0B0B0D] text-white relative safe-top safe-bottom">

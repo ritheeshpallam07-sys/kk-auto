@@ -28,13 +28,19 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
   const [mobile, setMobile] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [role, setRole] = useState<'customer' | 'driver'>('customer');
+  const [role, setRole] = useState<'customer' | 'driver'>(() => {
+    if (typeof window !== 'undefined') {
+      const paramRole = new URLSearchParams(window.location.search).get('role');
+      if (paramRole === 'driver') return 'driver';
+    }
+    return 'customer';
+  });
 
-  // Driver specific state
-  const [autoNumber, setAutoNumber] = useState('KA-01-AK-2024');
+  // Driver specific state (empty initial values, no demo placeholders as real values)
+  const [autoNumber, setAutoNumber] = useState('');
   const [autoModel, setAutoModel] = useState('Bajaj Compact 4S');
-  const [licenseNumber, setLicenseNumber] = useState('DL-KA-2024-8899');
-  const [payoutUpi, setPayoutUpi] = useState('driver@upi');
+  const [licenseNumber, setLicenseNumber] = useState('');
+  const [payoutUpi, setPayoutUpi] = useState('');
   const [payoutBankAccount, setPayoutBankAccount] = useState('');
   const [payoutIfsc, setPayoutIfsc] = useState('');
   const [agreeTerms, setAgreeTerms] = useState(false);

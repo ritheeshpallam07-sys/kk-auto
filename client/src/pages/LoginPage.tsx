@@ -8,10 +8,9 @@ import {
   Lock, 
   Eye,
   EyeOff,
-  ArrowRight, 
-  AlertCircle, 
-  Sparkles, 
-  ShieldCheck 
+  ArrowRight,
+  AlertCircle,
+  Loader2
 } from 'lucide-react';
 
 interface LoginPageProps {
@@ -19,13 +18,30 @@ interface LoginPageProps {
 }
 
 export const LoginPage: React.FC<LoginPageProps> = ({ navigate }) => {
-  const { login, hasAcceptedTerms } = useAuth();
+  const { user, login, isLoading } = useAuth();
 
+  const [selectedRole, setSelectedRole] = useState<'customer' | 'driver'>('customer');
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  // If a valid session is already active or restored, navigate to the correct dashboard immediately
+  useEffect(() => {
+    if (user) {
+      const termsAccepted = user.terms_version === '1.0' || safeGetLocal(`kk_terms_accepted_${user.id}`) === '1.0';
+      if (!termsAccepted) {
+        navigate('/accept-terms');
+      } else if (user.role === 'driver') {
+        navigate('/driver');
+      } else if (user.role === 'admin') {
+        navigate('/owner/dashboard');
+      } else {
+        navigate('/');
+      }
+    }
+  }, [user, navigate]);
 
   useEffect(() => {
     // Proactively initialize CSRF token on login page load
@@ -46,15 +62,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate }) => {
     setIsSubmitting(false);
 
     if (res.success) {
-      const user = res.data?.user;
-      // Check if user has accepted terms version 1.0
-      const termsAccepted = user?.terms_version === '1.0' || safeGetLocal(`kk_terms_accepted_${user?.id}`) === '1.0';
+      const loggedUser = res.data?.user;
+      const termsAccepted = loggedUser?.terms_version === '1.0' || safeGetLocal(`kk_terms_accepted_${loggedUser?.id}`) === '1.0';
 
       if (!termsAccepted) {
         navigate('/accept-terms');
-      } else if (user?.role === 'driver') {
+      } else if (loggedUser?.role === 'driver') {
         navigate('/driver');
-      } else if (user?.role === 'admin') {
+      } else if (loggedUser?.role === 'admin') {
         navigate('/owner/dashboard');
       } else {
         navigate('/');
@@ -63,6 +78,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate }) => {
       setError(res.error || 'Invalid credentials.');
     }
   };
+
+  if (isLoading) {
+    return (
+      <div className="min-h-[85vh] flex flex-col items-center justify-center gap-3 bg-[#0B0B0D] text-white safe-top safe-bottom">
+        <Loader2 className="w-8 h-8 animate-spin text-[#C6FF3D]" />
+        <p className="text-sm font-medium text-[#A1A1AA]">Verifying session...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-[85vh] flex items-center justify-center py-8 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#0B0B0D] text-white safe-top safe-bottom">
@@ -75,38 +99,44 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate }) => {
             Welcome back
           </h2>
           <p className="text-xs text-[#A1A1AA] mt-1">
-            Log in to book rides, view trips, or manage driver console
+            {selectedRole === 'customer'
+              ? 'Log in to book auto rides and view your trip history'
+              : 'Log in to driver console to accept rides and track earnings'}
           </p>
         </div>
 
-        {/* Demo Fast-Login Pills for easy testing */}
-        <div className="p-4 bg-[#202023] rounded-2xl border border-[#303034] text-xs">
-          <div className="flex items-center gap-1.5 font-bold text-white mb-2">
-            <Sparkles className="w-3.5 h-3.5 text-[#C6FF3D]" />
-            <span className="text-[11px] uppercase tracking-wide">Quick Role Access</span>
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => {
-                setIdentifier('customer@example.com');
-                setPassword('password123');
-              }}
-              className="px-3 py-2 bg-[#171719] hover:bg-[#26262A] rounded-xl border border-[#303034] hover:border-[#C6FF3D]/50 font-bold text-xs text-white text-center transition-colors"
-            >
-              👤 Customer
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setIdentifier('driver@example.com');
-                setPassword('password123');
-              }}
-              className="px-3 py-2 bg-[#171719] hover:bg-[#26262A] rounded-xl border border-[#303034] hover:border-[#C6FF3D]/50 font-bold text-xs text-white text-center transition-colors"
-            >
-              🛺 Driver
-            </button>
-          </div>
+        {/* Role Selector Tabs (Customer / Driver) — No demo credentials or autofill */}
+        <div className="p-1 bg-[#202023] rounded-2xl border border-[#303034] grid grid-cols-2 gap-1">
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedRole('customer');
+              setError(null);
+            }}
+            className={`py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer ${
+              selectedRole === 'customer'
+                ? 'bg-[#C6FF3D] text-[#0B0B0D] shadow-glow-lime-sm'
+                : 'text-[#A1A1AA] hover:text-white hover:bg-[#26262A]'
+            }`}
+          >
+            <span>👤</span>
+            <span>Customer</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedRole('driver');
+              setError(null);
+            }}
+            className={`py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer ${
+              selectedRole === 'driver'
+                ? 'bg-[#C6FF3D] text-[#0B0B0D] shadow-glow-lime-sm'
+                : 'text-[#A1A1AA] hover:text-white hover:bg-[#26262A]'
+            }`}
+          >
+            <span>🛺</span>
+            <span>Driver</span>
+          </button>
         </div>
 
         {error && (
@@ -119,7 +149,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate }) => {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-bold text-[#A1A1AA] uppercase mb-1.5">
-              Email or Mobile Number *
+              {selectedRole === 'customer' ? 'Customer Email or Mobile *' : 'Driver Email or Mobile *'}
             </label>
             <div className="relative">
               <User className="absolute left-3.5 top-3 w-4 h-4 text-[#A1A1AA]" />
@@ -127,7 +157,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate }) => {
                 type="text"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="name@email.com or 9876543210"
+                placeholder={selectedRole === 'customer' ? 'name@email.com or 9876543210' : 'driver@email.com or 9876543210'}
                 className="w-full pl-10 pr-3.5 py-3 rounded-xl border border-[#303034] text-sm font-medium focus:outline-none focus:border-[#C6FF3D] bg-[#202023] text-white placeholder-[#71717A]"
                 required
               />
@@ -175,13 +205,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate }) => {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-3.5 bg-[#C6FF3D] hover:bg-[#B5F028] text-[#0B0B0D] font-black text-sm rounded-xl shadow-glow-lime transition-all active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-50"
+            className="w-full py-3.5 bg-[#C6FF3D] hover:bg-[#B5F028] text-[#0B0B0D] font-black text-sm rounded-xl shadow-glow-lime transition-all active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
           >
             {isSubmitting ? (
               <span>Logging in...</span>
             ) : (
               <>
-                <span>Login</span>
+                <span>{selectedRole === 'customer' ? 'Login as Customer' : 'Login as Driver'}</span>
                 <ArrowRight className="w-4 h-4 text-[#0B0B0D]" />
               </>
             )}
@@ -192,10 +222,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate }) => {
           Don't have an account yet?{' '}
           <button
             type="button"
-            onClick={() => navigate('/register')}
-            className="font-bold text-[#C6FF3D] hover:underline"
+            onClick={() => navigate(`/register?role=${selectedRole}`)}
+            className="font-bold text-[#C6FF3D] hover:underline cursor-pointer"
           >
-            Create Account
+            {selectedRole === 'driver' ? 'Register as Driver' : 'Create Customer Account'}
           </button>
         </div>
       </div>
