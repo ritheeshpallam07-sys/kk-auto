@@ -15,6 +15,7 @@ import {
 
 interface MyRidesPageProps {
   navigate: (path: string) => void;
+  initialTab?: 'daily' | 'outstation' | 'all';
 }
 
 const TRIP_STATUS_LABELS: Record<string, { label: string; color: string }> = {
@@ -25,13 +26,19 @@ const TRIP_STATUS_LABELS: Record<string, { label: string; color: string }> = {
   CANCELLED: { label: 'Cancelled',     color: 'bg-rose-950/40 text-rose-400 border border-rose-800' },
 };
 
-export const MyRidesPage: React.FC<MyRidesPageProps> = ({ navigate }) => {
+export const MyRidesPage: React.FC<MyRidesPageProps> = ({ navigate, initialTab = 'daily' }) => {
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [trips, setTrips] = useState<TripBooking[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
   // Main Tabs: All Rides, Daily Rides, Outstation Trips
-  const [mainTab, setMainTab] = useState<'all' | 'daily' | 'outstation'>('all');
+  const [mainTab, setMainTab] = useState<'all' | 'daily' | 'outstation'>(initialTab);
+
+  useEffect(() => {
+    if (initialTab) {
+      setMainTab(initialTab);
+    }
+  }, [initialTab]);
 
   // Sub-filter for Daily Rides
   const [dailyFilterTab, setDailyFilterTab] = useState<'all' | 'active' | 'completed' | 'cancelled'>('all');
@@ -202,24 +209,42 @@ export const MyRidesPage: React.FC<MyRidesPageProps> = ({ navigate }) => {
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#171719] border border-[#303034] text-[#C6FF3D] text-xs font-bold uppercase mb-2">
             <span className="w-2 h-2 rounded-full bg-[#C6FF3D]" />
             <Clock className="w-3.5 h-3.5 text-[#C6FF3D]" />
-            <span>Clik2Go Journey History</span>
+            <span>
+              {mainTab === 'daily' && 'Daily Auto Rides'}
+              {mainTab === 'outstation' && 'Outstation Car Trips'}
+              {mainTab === 'all' && 'All Bookings History'}
+            </span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-            My Rides & Outstation Trips
+            {mainTab === 'daily' && 'My Daily Rides'}
+            {mainTab === 'outstation' && 'My Outstation Trips'}
+            {mainTab === 'all' && 'All Rides & Outstation Trips'}
           </h1>
           <p className="text-xs text-[#A1A1AA] mt-1">
-            Review all your daily auto-rickshaw journeys and outstation car bookings
+            {mainTab === 'daily' && 'Review your city auto-rickshaw journeys, track active rides, and inspect payment receipts'}
+            {mainTab === 'outstation' && 'Track outstation car requests, review owner quotes, and verify manual payment receipts'}
+            {mainTab === 'all' && 'Comprehensive chronological record of all your auto rides and outstation car journeys'}
           </p>
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto">
-          <button
-            onClick={() => navigate('/book')}
-            className="px-5 py-2.5 bg-[#C6FF3D] hover:bg-[#B5F028] text-[#0B0B0D] font-black text-xs rounded-xl shadow-glow-lime transition-all active:scale-95 flex items-center justify-center gap-2 min-h-[42px] cursor-pointer"
-          >
-            <Car className="w-4 h-4 text-[#0B0B0D]" />
-            <span>Book Auto</span>
-          </button>
+          {mainTab === 'outstation' ? (
+            <button
+              onClick={() => navigate('/dashboard?tab=trips')}
+              className="px-5 py-2.5 bg-[#C6FF3D] hover:bg-[#B5F028] text-[#0B0B0D] font-black text-xs rounded-xl shadow-glow-lime transition-all active:scale-95 flex items-center justify-center gap-2 min-h-[42px] cursor-pointer"
+            >
+              <span>🚗</span>
+              <span>Plan a Trip</span>
+            </button>
+          ) : (
+            <button
+              onClick={() => navigate('/book')}
+              className="px-5 py-2.5 bg-[#C6FF3D] hover:bg-[#B5F028] text-[#0B0B0D] font-black text-xs rounded-xl shadow-glow-lime transition-all active:scale-95 flex items-center justify-center gap-2 min-h-[42px] cursor-pointer"
+            >
+              <Car className="w-4 h-4 text-[#0B0B0D]" />
+              <span>Book Auto</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -228,7 +253,50 @@ export const MyRidesPage: React.FC<MyRidesPageProps> = ({ navigate }) => {
         <div className="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto scrollbar-none">
           <button
             type="button"
-            onClick={() => setMainTab('all')}
+            onClick={() => {
+              setMainTab('daily');
+              navigate('/my-daily-rides');
+            }}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+              mainTab === 'daily'
+                ? 'bg-[#C6FF3D] text-[#0B0B0D] font-black shadow-xs'
+                : 'text-[#A1A1AA] hover:text-white bg-[#202023] border border-[#303034]'
+            }`}
+          >
+            <span>🛺 My Daily Rides</span>
+            <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${
+              mainTab === 'daily' ? 'bg-[#0B0B0D]/20 text-[#0B0B0D]' : 'bg-[#171719] text-[#A1A1AA]'
+            }`}>
+              {bookings.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMainTab('outstation');
+              navigate('/my-outstation-trips');
+            }}
+            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+              mainTab === 'outstation'
+                ? 'bg-[#C6FF3D] text-[#0B0B0D] font-black shadow-xs'
+                : 'text-[#A1A1AA] hover:text-white bg-[#202023] border border-[#303034]'
+            }`}
+          >
+            <span>🚗 My Outstation Trips</span>
+            <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${
+              mainTab === 'outstation' ? 'bg-[#0B0B0D]/20 text-[#0B0B0D]' : 'bg-[#171719] text-[#A1A1AA]'
+            }`}>
+              {trips.length}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setMainTab('all');
+              navigate('/all-rides');
+            }}
             className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
               mainTab === 'all'
                 ? 'bg-[#C6FF3D] text-[#0B0B0D] font-black shadow-xs'
@@ -240,40 +308,6 @@ export const MyRidesPage: React.FC<MyRidesPageProps> = ({ navigate }) => {
               mainTab === 'all' ? 'bg-[#0B0B0D]/20 text-[#0B0B0D]' : 'bg-[#171719] text-[#A1A1AA]'
             }`}>
               {bookings.length + trips.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setMainTab('daily')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
-              mainTab === 'daily'
-                ? 'bg-[#C6FF3D] text-[#0B0B0D] font-black shadow-xs'
-                : 'text-[#A1A1AA] hover:text-white bg-[#202023] border border-[#303034]'
-            }`}
-          >
-            <span>🛺 Daily Rides</span>
-            <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${
-              mainTab === 'daily' ? 'bg-[#0B0B0D]/20 text-[#0B0B0D]' : 'bg-[#171719] text-[#A1A1AA]'
-            }`}>
-              {bookings.length}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setMainTab('outstation')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
-              mainTab === 'outstation'
-                ? 'bg-[#C6FF3D] text-[#0B0B0D] font-black shadow-xs'
-                : 'text-[#A1A1AA] hover:text-white bg-[#202023] border border-[#303034]'
-            }`}
-          >
-            <span>🚗 Outstation Trips</span>
-            <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${
-              mainTab === 'outstation' ? 'bg-[#0B0B0D]/20 text-[#0B0B0D]' : 'bg-[#171719] text-[#A1A1AA]'
-            }`}>
-              {trips.length}
             </span>
           </button>
         </div>

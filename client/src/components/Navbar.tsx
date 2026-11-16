@@ -332,25 +332,74 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <ChevronRight className="w-4 h-4 text-[#A1A1AA] group-hover:text-white" />
                 </button>
 
-                {user && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => handleNav('/my-rides')}
-                      className="w-full p-3 rounded-2xl bg-[#171719] hover:bg-[#202023] border border-[#303034] hover:border-[#C6FF3D]/40 text-left flex items-center justify-between group transition-all"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-xl bg-[#202023] group-hover:bg-[#C6FF3D]/10 text-[#C6FF3D] flex items-center justify-center">
-                          <Clock className="w-4 h-4" />
-                        </div>
-                        <div>
-                          <p className="text-xs font-bold text-white">My Rides</p>
-                          <p className="text-[10px] text-[#A1A1AA]">History & active rides</p>
-                        </div>
-                      </div>
-                      <ChevronRight className="w-4 h-4 text-[#A1A1AA] group-hover:text-white" />
-                    </button>
+                {/* 1. My Daily Rides */}
+                <button
+                  type="button"
+                  onClick={() => handleNav('/my-daily-rides')}
+                  className={`w-full p-3 rounded-2xl border text-left flex items-center justify-between group transition-all ${
+                    currentPath === '/my-daily-rides' || currentPath === '/my-rides'
+                      ? 'bg-[#C6FF3D]/10 border-[#C6FF3D]/40 text-white'
+                      : 'bg-[#171719] hover:bg-[#202023] border-[#303034] hover:border-[#C6FF3D]/40'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-xl bg-[#202023] group-hover:bg-[#C6FF3D]/10 text-[#C6FF3D] flex items-center justify-center">
+                      <Clock className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-white">My Daily Rides</p>
+                      <p className="text-[10px] text-[#A1A1AA]">Auto-rickshaw journeys & active rides</p>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-[#A1A1AA] group-hover:text-white" />
+                </button>
 
+                {/* 2. My Outstation Trips */}
+                <button
+                  type="button"
+                  onClick={() => handleNav('/my-outstation-trips')}
+                  className={`w-full p-3 rounded-2xl border text-left flex items-center justify-between group transition-all ${
+                    currentPath === '/my-outstation-trips'
+                      ? 'bg-[#C6FF3D]/10 border-[#C6FF3D]/40 text-white'
+                      : 'bg-[#171719] hover:bg-[#202023] border-[#303034] hover:border-[#C6FF3D]/40'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-xl bg-[#202023] group-hover:bg-[#C6FF3D]/10 text-[#C6FF3D] flex items-center justify-center">
+                      <Compass className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-white">My Outstation Trips</p>
+                      <p className="text-[10px] text-[#A1A1AA]">Car requests, quotes & payments</p>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-[#A1A1AA] group-hover:text-white" />
+                </button>
+
+                {/* 3. All Rides */}
+                <button
+                  type="button"
+                  onClick={() => handleNav('/all-rides')}
+                  className={`w-full p-3 rounded-2xl border text-left flex items-center justify-between group transition-all ${
+                    currentPath === '/all-rides'
+                      ? 'bg-[#C6FF3D]/10 border-[#C6FF3D]/40 text-white'
+                      : 'bg-[#171719] hover:bg-[#202023] border-[#303034] hover:border-[#C6FF3D]/40'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-xl bg-[#202023] group-hover:bg-[#C6FF3D]/10 text-[#C6FF3D] flex items-center justify-center">
+                      <History className="w-4 h-4" />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-white">All Rides</p>
+                      <p className="text-[10px] text-[#A1A1AA]">Unified daily & outstation history</p>
+                    </div>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-[#A1A1AA] group-hover:text-white" />
+                </button>
+
+                {user ? (
+                  <>
                     <button
                       type="button"
                       onClick={() => handleNav('/profile')}
@@ -385,6 +434,23 @@ export const Navbar: React.FC<NavbarProps> = ({
                       <ChevronRight className="w-4 h-4 text-[#A1A1AA] group-hover:text-white" />
                     </button>
                   </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleNav('/support')}
+                    className="w-full p-3 rounded-2xl bg-[#171719] hover:bg-[#202023] border border-[#303034] hover:border-[#C6FF3D]/40 text-left flex items-center justify-between group transition-all"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-xl bg-[#202023] group-hover:bg-[#C6FF3D]/10 text-[#C6FF3D] flex items-center justify-center">
+                        <LifeBuoy className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <p className="text-xs font-bold text-white">Help & Support</p>
+                        <p className="text-[10px] text-[#A1A1AA]">Help center & inquiries</p>
+                      </div>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-[#A1A1AA] group-hover:text-white" />
+                  </button>
                 )}
               </>
             )}

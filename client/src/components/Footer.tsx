@@ -11,6 +11,9 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPath }) => {
   // Determine if on a dashboard, ride, or profile page where repeated marketing sections should be omitted
   const isDashboardPage =
     currentPath === '/my-rides' ||
+    currentPath === '/my-daily-rides' ||
+    currentPath === '/my-outstation-trips' ||
+    currentPath === '/all-rides' ||
     currentPath === '/profile' ||
     currentPath === '/driver' ||
     currentPath === '/dashboard' ||
@@ -66,10 +69,28 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPath }) => {
 
                 <li>
                   <button
-                    onClick={() => navigate('/my-rides')}
+                    onClick={() => navigate('/my-daily-rides')}
                     className="hover:text-[#C6FF3D] transition-colors"
                   >
-                    My Rides
+                    My Daily Rides
+                  </button>
+                </li>
+
+                <li>
+                  <button
+                    onClick={() => navigate('/my-outstation-trips')}
+                    className="hover:text-[#C6FF3D] transition-colors"
+                  >
+                    My Outstation Trips
+                  </button>
+                </li>
+
+                <li>
+                  <button
+                    onClick={() => navigate('/all-rides')}
+                    className="hover:text-[#C6FF3D] transition-colors"
+                  >
+                    All Rides
                   </button>
                 </li>
 

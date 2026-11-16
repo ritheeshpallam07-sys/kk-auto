@@ -186,13 +186,38 @@ export const App: React.FC = () => {
     // CUSTOMER RIDES
     // =========================
 
-    if (currentPath === '/my-rides') {
+    if (
+      currentPath === '/my-daily-rides' ||
+      currentPath === '/my-rides'
+    ) {
       return (
         <ProtectedRoute
           allowedRoles={['customer']}
           navigate={navigate}
         >
-          <MyRidesPage navigate={navigate} />
+          <MyRidesPage navigate={navigate} initialTab="daily" />
+        </ProtectedRoute>
+      );
+    }
+
+    if (currentPath === '/my-outstation-trips') {
+      return (
+        <ProtectedRoute
+          allowedRoles={['customer']}
+          navigate={navigate}
+        >
+          <MyRidesPage navigate={navigate} initialTab="outstation" />
+        </ProtectedRoute>
+      );
+    }
+
+    if (currentPath === '/all-rides') {
+      return (
+        <ProtectedRoute
+          allowedRoles={['customer']}
+          navigate={navigate}
+        >
+          <MyRidesPage navigate={navigate} initialTab="all" />
         </ProtectedRoute>
       );
     }
