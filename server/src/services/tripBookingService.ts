@@ -28,6 +28,8 @@ export interface TripBooking {
   payment_status: 'PENDING' | 'PAID' | 'FAILED';
   payment_reference: string | null;
   payment_method: string | null;
+  payment_confirmed_at?: string | null;
+  payment_confirmed_by_admin_id?: number | null;
   created_at: string;
   updated_at: string;
   customer_account_email?: string;
@@ -421,107 +423,59 @@ export class TripBookingService {
   }
 
   /**
-   * Customer initiates online payment: creates Cashfree order for confirmed trip
+   * Owner marks an outstation trip as PAID after verifying direct customer payment (UPI/bank transfer).
+   * Prevents duplicate confirmation and saves confirmation timestamp & admin ID.
+   */
+  public static async markTripPaidByOwner(
+    tripId: number,
+    adminId: number
+  ): Promise<TripBooking> {
+    const existing = await query<TripBooking>(
+      `SELECT * FROM trip_bookings WHERE id = $1 LIMIT 1`,
+      [tripId]
+    );
+
+    if (existing.rows.length === 0) {
+      throw new Error('Trip booking request not found.');
+    }
+
+    const current = existing.rows[0];
+
+    // Prevent duplicate payment confirmation
+    if (current.payment_status === 'PAID') {
+      throw new Error('Trip booking payment is already marked as Paid.');
+    }
+
+    if (!current.quoted_price || Number(current.quoted_price) <= 0) {
+      throw new Error('Cannot mark payment as paid before quoted price is set.');
+    }
+
+    const result = await query<TripBooking>(
+      `UPDATE trip_bookings
+       SET payment_status = 'PAID',
+           payment_method = COALESCE(payment_method, 'DIRECT_PAYMENT'),
+           payment_confirmed_at = CURRENT_TIMESTAMP,
+           payment_confirmed_by_admin_id = $1,
+           updated_at = CURRENT_TIMESTAMP
+       WHERE id = $2
+       RETURNING *`,
+      [adminId, tripId]
+    );
+
+    return normalizeTripBookingRow(result.rows[0]);
+  }
+
+  /**
+   * Outstation trip online payment gateway is deprecated/removed in favor of direct owner payment
    */
   public static async createTripPaymentOrder(
-    tripId: number,
-    customerId: number,
-    paymentMethod: string = 'UPI'
+    _tripId: number,
+    _customerId: number,
+    _paymentMethod: string = 'UPI'
   ): Promise<TripBooking & { payment_session_id?: string }> {
-    const trip = await this.getTripBookingById(tripId, customerId);
-    
-    if (!trip.customer_confirmed) {
-      throw new Error('Please confirm the trip before making payment.');
-    }
-
-    if (trip.status !== 'CONFIRMED') {
-      throw new Error('Payment is available only after the booking is confirmed by the owner.');
-    }
-
-    if (!trip.quoted_price || trip.quoted_price <= 0) {
-      throw new Error('Quoted price has not been set by the owner yet.');
-    }
-
-    if (trip.payment_status === 'PAID') {
-      return trip;
-    }
-
-    // Get customer account details
-    const userRes = await query(
-      `SELECT email, mobile, name FROM users WHERE id = $1 LIMIT 1`,
-      [customerId]
+    throw new Error(
+      'Outstation trip payments are made directly to the owner via UPI or bank transfer. Online payment gateway is not supported for outstation trips.'
     );
-    const user = userRes.rows[0] || {};
-
-    const amount = Number(trip.quoted_price);
-    const orderId = `TRIP_${trip.id}_${Date.now()}`;
-    const cleanPhone = (trip.phone_number || user.mobile || '').replace(/\D/g, '').slice(-10) || '9999999999';
-
-    // Update payment method & pending reference in DB
-    await query(
-      `UPDATE trip_bookings
-       SET payment_method = $1,
-           updated_at = CURRENT_TIMESTAMP
-       WHERE id = $2`,
-      [paymentMethod, trip.id]
-    );
-
-    const cashfree = this.getCashfreeClient();
-    if (!cashfree) {
-      // In development if credentials not provided, return order info
-      return {
-        ...trip,
-        payment_reference: orderId
-      };
-    }
-
-    try {
-      const cashfreeRequest = {
-        order_amount: Number(amount.toFixed(2)),
-        order_currency: 'INR',
-        order_id: orderId,
-        customer_details: {
-          customer_id: String(customerId),
-          customer_name: trip.customer_name || user.name || `Customer ${customerId}`,
-          customer_email: user.email || 'customer@kkauto.com',
-          customer_phone: cleanPhone
-        },
-        order_meta: {
-          return_url: `${process.env.FRONTEND_URL || 'http://localhost:5173'}/dashboard?trip_order_id={order_id}`,
-          notify_url: 'https://kk-auto.onrender.com/api/payments/webhook'
-        },
-        order_note: `Kk_Auto trip booking ${trip.booking_reference}`
-      };
-
-      const response = await cashfree.PGCreateOrder(cashfreeRequest);
-      const cashfreeOrder = response.data;
-
-      if (!cashfreeOrder?.payment_session_id) {
-        throw new Error('Cashfree did not return a payment session ID.');
-      }
-
-      await query(
-        `UPDATE trip_bookings
-         SET payment_reference = $1,
-             updated_at = CURRENT_TIMESTAMP
-         WHERE id = $2`,
-        [orderId, trip.id]
-      );
-
-      return {
-        ...trip,
-        payment_reference: orderId,
-        payment_session_id: cashfreeOrder.payment_session_id,
-        environment: this.isProductionEnvironment() ? 'production' : 'sandbox'
-      };
-    } catch (err: any) {
-      const rawStatus = Number(err?.response?.status || err?.status);
-      const status = Number.isInteger(rawStatus) && rawStatus >= 100 && rawStatus <= 599 ? rawStatus : 500;
-      const rawCode = String(err?.response?.data?.code || err?.code || '');
-      const code = /^[A-Z0-9_-]{1,32}$/i.test(rawCode) ? rawCode.toUpperCase() : 'GATEWAY_ERROR';
-      console.error(`Cashfree trip order creation failed (status: ${status}, code: ${code})`);
-      throw new Error('Unable to create payment order. Please try again later.');
-    }
   }
 
   /**

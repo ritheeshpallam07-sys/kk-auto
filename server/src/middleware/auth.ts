@@ -120,7 +120,7 @@ export const getCsrfCookieOptions = () => {
 };
 
 /**
- * Cookie options used when clearing session and CSRF cookies on logout or revocation
+ * Cookie options used when clearing session cookie on logout or revocation
  */
 export const getClearCookieOptions = () => {
   const isProduction = process.env.NODE_ENV === 'production';
@@ -132,6 +132,25 @@ export const getClearCookieOptions = () => {
 
   return {
     httpOnly: true,
+    secure,
+    sameSite,
+    path: '/'
+  };
+};
+
+/**
+ * Cookie options used when clearing non-HttpOnly CSRF cookie (SEC-05)
+ */
+export const getClearCsrfCookieOptions = () => {
+  const isProduction = process.env.NODE_ENV === 'production';
+  let sameSite: 'lax' | 'strict' | 'none' = isProduction ? 'none' : 'lax';
+  if (process.env.COOKIE_SAME_SITE && ['lax', 'strict', 'none'].includes(process.env.COOKIE_SAME_SITE)) {
+    sameSite = process.env.COOKIE_SAME_SITE as 'lax' | 'strict' | 'none';
+  }
+  const secure = isProduction || sameSite === 'none';
+
+  return {
+    httpOnly: false,
     secure,
     sameSite,
     path: '/'
@@ -166,6 +185,20 @@ export function csrfProtection(req: Request, res: Response, next: NextFunction) 
 
   // Only enforce CSRF for requests using cookie authentication
   if (authCookie) {
+    // If the auth cookie is an expired JWT, let it pass through to authenticateToken
+    // so authenticateToken can return a proper 401/403 session expiration response
+    try {
+      const decoded: any = jwt.decode(authCookie);
+      if (decoded && typeof decoded.exp === 'number') {
+        const nowSec = Math.floor(Date.now() / 1000);
+        if (decoded.exp <= nowSec) {
+          return next();
+        }
+      }
+    } catch {
+      return next();
+    }
+
     const csrfCookie = cookies['kk_csrf'];
     const csrfHeader = req.headers['x-csrf-token'];
 
@@ -232,7 +265,7 @@ export async function authenticateToken(req: Request, res: Response, next: NextF
     if (userRes.rows.length === 0 || userRes.rows[0].status === 'DEACTIVATED') {
       if (typeof res.clearCookie === 'function') {
         res.clearCookie('kk_token', getClearCookieOptions());
-        res.clearCookie('kk_csrf', getClearCookieOptions());
+        res.clearCookie('kk_csrf', getClearCsrfCookieOptions());
       }
       return res.status(403).json({
         success: false,
@@ -243,7 +276,7 @@ export async function authenticateToken(req: Request, res: Response, next: NextF
     if (Boolean(userRes.rows[0].is_revoked)) {
       if (typeof res.clearCookie === 'function') {
         res.clearCookie('kk_token', getClearCookieOptions());
-        res.clearCookie('kk_csrf', getClearCookieOptions());
+        res.clearCookie('kk_csrf', getClearCsrfCookieOptions());
       }
       return res.status(403).json({
         success: false,
@@ -257,7 +290,7 @@ export async function authenticateToken(req: Request, res: Response, next: NextF
     if (tokenVersion < currentTokenVersion) {
       if (typeof res.clearCookie === 'function') {
         res.clearCookie('kk_token', getClearCookieOptions());
-        res.clearCookie('kk_csrf', getClearCookieOptions());
+        res.clearCookie('kk_csrf', getClearCsrfCookieOptions());
       }
       return res.status(403).json({
         success: false,
@@ -270,7 +303,7 @@ export async function authenticateToken(req: Request, res: Response, next: NextF
       if (decoded.iat < pwdChangedSec) {
         if (typeof res.clearCookie === 'function') {
           res.clearCookie('kk_token', getClearCookieOptions());
-          res.clearCookie('kk_csrf', getClearCookieOptions());
+          res.clearCookie('kk_csrf', getClearCsrfCookieOptions());
         }
         return res.status(403).json({
           success: false,
@@ -296,7 +329,7 @@ export async function authenticateToken(req: Request, res: Response, next: NextF
   } catch (err) {
     if (typeof res.clearCookie === 'function') {
       res.clearCookie('kk_token', getClearCookieOptions());
-      res.clearCookie('kk_csrf', getClearCookieOptions());
+      res.clearCookie('kk_csrf', getClearCsrfCookieOptions());
     }
     return res.status(403).json({ success: false, error: 'Invalid or expired session. Please log in again.' });
   }

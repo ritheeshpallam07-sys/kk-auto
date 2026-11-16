@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { api, Booking, TripBooking, TripDestination, getCashfreeMode } from '../api/client';
-import { load } from '@cashfreepayments/cashfree-js';
+import { api, Booking, TripBooking, TripDestination } from '../api/client';
 import {
   PlaceSuggestion,
   ensureGooglePlacesLoaded,
@@ -93,8 +92,11 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({ navigate }
   const [isTripSubmitting, setIsTripSubmitting] = useState(false);
   const [tripSubmitSuccess, setTripSubmitSuccess] = useState<string | null>(null);
   const [tripSubmitError, setTripSubmitError] = useState<string | null>(null);
-  const [tripPayingId, setTripPayingId] = useState<number | null>(null);
+  const [tripConfirmingId, setTripConfirmingId] = useState<number | null>(null);
+  const [tripConfirmSuccess, setTripConfirmSuccess] = useState<string | null>(null);
   const [tripPayError, setTripPayError] = useState<string | null>(null);
+  const [ridesTab, setRidesTab] = useState<'daily' | 'outstation' | 'all'>('daily');
+  const [allRidesSubfilter, setAllRidesSubfilter] = useState<'all' | 'daily' | 'outstation'>('all');
 
   const isFetchingAnyDetails = Object.values(pendingDetailsByUid).some(Boolean);
 
@@ -415,25 +417,25 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({ navigate }
     }
   };
 
-  const handleTripPay = async (tripId: number) => {
-    setTripPayingId(tripId);
+  const handleTripConfirm = async (tripId: number) => {
+    setTripConfirmingId(tripId);
     setTripPayError(null);
+    setTripConfirmSuccess(null);
     try {
-      const res = await api.tripBookings.createOrder(tripId, 'UPI');
-      if (res.success && (res.data as any)?.payment_session_id) {
-        const cashfree = await load({ mode: getCashfreeMode((res.data as any)?.environment) });
-        if (!cashfree) throw new Error('Unable to load Cashfree Checkout.');
-        await cashfree.checkout({
-          paymentSessionId: (res.data as any).payment_session_id,
-          redirectTarget: '_self'
-        });
-        return;
+      const res = await api.tripBookings.confirmTrip(tripId);
+      if (res.success) {
+        setTripConfirmSuccess('Trip quote accepted! Please make payment directly to the owner via UPI or Bank Transfer.');
+        const updated = await api.tripBookings.getMy();
+        if (updated.success && updated.data) {
+          setMyTripBookings(updated.data);
+        }
+      } else {
+        setTripPayError(res.error || 'Failed to confirm trip.');
       }
-      throw new Error((res as any).error || 'Unable to create payment order.');
     } catch (err: any) {
-      setTripPayError(err?.message || 'Payment failed. Please try again.');
+      setTripPayError(err?.message || 'Failed to confirm trip.');
     } finally {
-      setTripPayingId(null);
+      setTripConfirmingId(null);
     }
   };
 
@@ -603,6 +605,496 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({ navigate }
             </button>
           </div>
 
+        </div>
+
+        {/* ── 3 Separate Ride Panels (Daily, Outstation, All Rides) ─────── */}
+        <div className="bg-[#171719] border border-[#303034] rounded-3xl p-5 sm:p-7 space-y-5 shadow-card">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#303034]">
+            <div>
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#202023] border border-[#303034] text-[10px] font-bold text-[#C6FF3D] mb-1">
+                <Clock className="w-3 h-3 text-[#C6FF3D]" />
+                <span>Ride Management</span>
+              </div>
+              <h3 className="text-lg sm:text-xl font-black text-white tracking-tight">
+                My Journeys & Trips
+              </h3>
+            </div>
+
+            {/* Panel Selector Tabs */}
+            <div className="flex items-center gap-1 bg-[#202023] p-1 rounded-2xl border border-[#303034] self-start sm:self-auto overflow-x-auto max-w-full">
+              <button
+                type="button"
+                onClick={() => setRidesTab('daily')}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+                  ridesTab === 'daily'
+                    ? 'bg-[#C6FF3D] text-[#0B0B0D] font-black shadow-xs'
+                    : 'text-[#A1A1AA] hover:text-white'
+                }`}
+              >
+                <span>🛺 Daily Rides</span>
+                <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${
+                  ridesTab === 'daily' ? 'bg-[#0B0B0D]/20 text-[#0B0B0D]' : 'bg-[#171719] text-[#A1A1AA]'
+                }`}>
+                  {recentBookings.length}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setRidesTab('outstation')}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+                  ridesTab === 'outstation'
+                    ? 'bg-[#C6FF3D] text-[#0B0B0D] font-black shadow-xs'
+                    : 'text-[#A1A1AA] hover:text-white'
+                }`}
+              >
+                <span>🚗 Outstation Trips</span>
+                <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${
+                  ridesTab === 'outstation' ? 'bg-[#0B0B0D]/20 text-[#0B0B0D]' : 'bg-[#171719] text-[#A1A1AA]'
+                }`}>
+                  {myTripBookings.length}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setRidesTab('all')}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+                  ridesTab === 'all'
+                    ? 'bg-[#C6FF3D] text-[#0B0B0D] font-black shadow-xs'
+                    : 'text-[#A1A1AA] hover:text-white'
+                }`}
+              >
+                <span>📋 All Rides</span>
+                <span className={`px-1.5 py-0.2 rounded-full text-[10px] ${
+                  ridesTab === 'all' ? 'bg-[#0B0B0D]/20 text-[#0B0B0D]' : 'bg-[#171719] text-[#A1A1AA]'
+                }`}>
+                  {recentBookings.length + myTripBookings.length}
+                </span>
+              </button>
+            </div>
+          </div>
+
+          {/* Feedback banners */}
+          {tripConfirmSuccess && (
+            <div className="p-3.5 bg-emerald-950/40 border border-emerald-800 text-emerald-300 text-xs rounded-2xl flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+              <span>{tripConfirmSuccess}</span>
+            </div>
+          )}
+          {tripPayError && (
+            <div className="p-3.5 bg-rose-950/40 border border-rose-800 text-rose-300 text-xs rounded-2xl flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-rose-400 flex-shrink-0" />
+              <span>{tripPayError}</span>
+            </div>
+          )}
+
+          {/* PANEL A: My Daily Rides */}
+          {ridesTab === 'daily' && (
+            <div className="space-y-3">
+              {recentBookings.length === 0 ? (
+                <div className="py-8 text-center space-y-3">
+                  <div className="w-12 h-12 rounded-2xl bg-[#202023] border border-[#303034] text-2xl flex items-center justify-center mx-auto">
+                    🛺
+                  </div>
+                  <p className="text-xs text-[#A1A1AA]">No daily auto rides yet.</p>
+                  <button
+                    type="button"
+                    onClick={() => navigate('/book')}
+                    className="px-4 py-2 bg-[#C6FF3D] hover:bg-[#B5F028] text-[#0B0B0D] text-xs font-bold rounded-xl transition-all cursor-pointer"
+                  >
+                    Book Auto Now
+                  </button>
+                </div>
+              ) : (
+                recentBookings.map((b) => (
+                  <div
+                    key={`daily-${b.id}`}
+                    className="bg-[#202023] rounded-2xl border border-[#303034] p-4 space-y-3 hover:border-[#C6FF3D]/40 transition-colors"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-xs font-bold text-white">Ref: {b.booking_reference}</span>
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#171719] border border-[#303034] text-[10px] font-bold text-[#C6FF3D]">
+                            🛺 Daily Auto
+                          </span>
+                        </div>
+                        <p className="text-xs text-[#A1A1AA] mt-0.5">
+                          {new Date(b.pickup_datetime).toLocaleDateString('en-IN', {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit'
+                          })}
+                        </p>
+                      </div>
+                      <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#171719] border border-[#303034] text-[#C6FF3D]">
+                        {b.status}
+                      </span>
+                    </div>
+
+                    <div className="space-y-1.5 text-xs bg-[#171719] p-3 rounded-xl border border-[#303034]">
+                      <div className="flex items-start gap-2">
+                        <span className="text-[10px] font-bold text-[#C6FF3D] uppercase w-12 flex-shrink-0 mt-0.5">Pickup:</span>
+                        <span className="text-white break-words">{b.pickup_address}</span>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <span className="text-[10px] font-bold text-[#A1A1AA] uppercase w-12 flex-shrink-0 mt-0.5">Drop:</span>
+                        <span className="text-white break-words">{b.destination_address}</span>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[#303034] text-xs">
+                      <div className="flex items-center gap-3">
+                        <div>
+                          <span className="text-[10px] text-[#A1A1AA]">Fare: </span>
+                          <span className="text-xs font-black text-[#C6FF3D]">₹{b.estimated_fare}</span>
+                        </div>
+                        <div className="text-[10px] text-[#A1A1AA]">
+                          Payment: <strong className="text-white">{b.payment_status || 'PENDING'}</strong>
+                          {b.payment_method ? ` (${b.payment_method})` : ''}
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => navigate(`/booking/${b.id}`)}
+                        className="px-3.5 py-1.5 bg-[#C6FF3D] hover:bg-[#B5F028] text-[#0B0B0D] font-black text-xs rounded-xl flex items-center gap-1 transition-all cursor-pointer"
+                      >
+                        <span>Live Tracking & Details</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+
+          {/* PANEL B: My Outstation Trips */}
+          {ridesTab === 'outstation' && (
+            <div className="space-y-3">
+              {myTripBookings.length === 0 ? (
+                <div className="py-8 text-center space-y-3">
+                  <div className="w-12 h-12 rounded-2xl bg-[#202023] border border-[#303034] text-2xl flex items-center justify-center mx-auto">
+                    🚗
+                  </div>
+                  <p className="text-xs text-[#A1A1AA]">No outstation trip requests yet.</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setTripSubmitSuccess(null);
+                      setTripSubmitError(null);
+                      setShowTripModal(true);
+                    }}
+                    className="px-4 py-2 bg-[#C6FF3D] hover:bg-[#B5F028] text-[#0B0B0D] text-xs font-bold rounded-xl transition-all cursor-pointer"
+                  >
+                    Plan a Trip Now
+                  </button>
+                </div>
+              ) : (
+                myTripBookings.map((trip) => {
+                  const statusInfo = TRIP_STATUS_LABELS[trip.status] || TRIP_STATUS_LABELS.NEW;
+                  return (
+                    <div
+                      key={`trip-${trip.id}`}
+                      className="bg-[#202023] rounded-2xl border border-[#303034] p-4 space-y-3 hover:border-[#C6FF3D]/40 transition-colors"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <span className="font-mono text-xs font-bold text-white">Ref: {trip.booking_reference}</span>
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#171719] border border-[#303034] text-[10px] font-bold text-sky-400">
+                              🚗 Outstation Trip
+                            </span>
+                          </div>
+                          <h4 className="text-sm font-bold text-white mt-1">{trip.trip_place}</h4>
+                          {Array.isArray(trip.trip_destinations) && trip.trip_destinations.length > 1 && (
+                            <div className="mt-1 flex flex-wrap gap-1">
+                              {trip.trip_destinations.map((dest, idx) => (
+                                <span
+                                  key={`${trip.id}-stop-${idx}`}
+                                  className="inline-flex items-center px-2 py-0.5 rounded-lg bg-[#171719] border border-[#303034] text-[10px] font-semibold text-[#C6FF3D]"
+                                >
+                                  Stop {idx + 1}: {dest.name}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                        <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${statusInfo.color}`}>
+                          {statusInfo.label}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px] text-[#A1A1AA] bg-[#171719] p-3 rounded-xl border border-[#303034]">
+                        <div>Travel Date: <strong className="text-white">{trip.trip_date}</strong></div>
+                        <div>Pickup: <strong className="text-white">{trip.pickup_time}</strong></div>
+                        <div>Duration: <strong className="text-white">{trip.days} Days</strong></div>
+                        <div>Riders: <strong className="text-white">{trip.members}</strong></div>
+                        <div>
+                          Confirmation:{' '}
+                          <strong className={trip.customer_confirmed ? 'text-[#C6FF3D]' : 'text-amber-400'}>
+                            {trip.customer_confirmed ? 'Confirmed by Customer' : 'Awaiting Confirmation'}
+                          </strong>
+                        </div>
+                        <div>
+                          Payment:{' '}
+                          <strong className={trip.payment_status === 'PAID' ? 'text-[#C6FF3D]' : 'text-amber-400'}>
+                            {trip.payment_status === 'PAID' ? 'Paid' : 'Pending (Direct)'}
+                          </strong>
+                        </div>
+                      </div>
+
+                      {/* Quoted Price and Confirmation / Payment section */}
+                      <div className="pt-2 border-t border-[#303034] space-y-2">
+                        {trip.quoted_price ? (
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div className="flex items-center gap-2">
+                              <span className="text-[11px] text-[#A1A1AA]">Fixed Quote:</span>
+                              <span className="text-base font-black text-[#C6FF3D]">₹{trip.quoted_price}</span>
+                            </div>
+
+                            {/* Two-stage confirmation actions */}
+                            {trip.status === 'CONFIRMED' && !trip.customer_confirmed && (
+                              <button
+                                type="button"
+                                onClick={() => handleTripConfirm(trip.id)}
+                                disabled={tripConfirmingId === trip.id}
+                                className="px-4 py-2 bg-[#C6FF3D] hover:bg-[#B5F028] text-[#0B0B0D] font-black text-xs rounded-xl flex items-center gap-1.5 transition-all cursor-pointer shadow-glow-lime-sm"
+                              >
+                                {tripConfirmingId === trip.id ? (
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                ) : (
+                                  <CheckCircle2 className="w-3.5 h-3.5" />
+                                )}
+                                <span>Accept Quote & Confirm Trip</span>
+                              </button>
+                            )}
+
+                            {trip.customer_confirmed && (
+                              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C6FF3D]/10 border border-[#C6FF3D]/30 text-xs font-bold text-[#C6FF3D]">
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                <span>Quote Accepted & Trip Confirmed</span>
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <p className="text-[11px] text-[#A1A1AA] italic">
+                            Owner will contact you to discuss details and provide the fixed quoted price.
+                          </p>
+                        )}
+
+                        {/* Direct Payment Explanation */}
+                        {trip.quoted_price && trip.payment_status !== 'PAID' && (
+                          <div className="p-3 bg-[#171719] rounded-xl border border-[#303034] text-[11px] text-[#A1A1AA] space-y-1">
+                            <div className="font-bold text-white flex items-center gap-1.5">
+                              <span>Direct Payment to Owner</span>
+                              <span className="px-1.5 py-0.2 rounded bg-amber-950/60 text-amber-400 border border-amber-800/60 text-[9px]">
+                                UPI / Bank Transfer
+                              </span>
+                            </div>
+                            <p>
+                              Pay the quoted amount directly to the owner via UPI or Bank Transfer. The owner will mark this trip as <strong className="text-white">Paid</strong> upon receiving payment.
+                            </p>
+                          </div>
+                        )}
+
+                        {trip.payment_status === 'PAID' && (
+                          <div className="p-2.5 bg-emerald-950/30 rounded-xl border border-emerald-800/40 text-[11px] text-emerald-300 flex items-center gap-2">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-400 flex-shrink-0" />
+                            <span>
+                              Payment confirmed as <strong className="font-bold">PAID</strong>
+                              {trip.payment_confirmed_at
+                                ? ` on ${new Date(trip.payment_confirmed_at).toLocaleDateString('en-IN', {
+                                    day: 'numeric',
+                                    month: 'short',
+                                    hour: '2-digit',
+                                    minute: '2-digit'
+                                  })}`
+                                : ''}
+                              . Have a safe journey!
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          )}
+
+          {/* PANEL C: All Rides (Combined Chronological Timeline) */}
+          {ridesTab === 'all' && (
+            <div className="space-y-4">
+              {/* Filter pills */}
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs font-bold">
+                <button
+                  type="button"
+                  onClick={() => setAllRidesSubfilter('all')}
+                  className={`px-3 py-1 rounded-lg transition-colors cursor-pointer ${
+                    allRidesSubfilter === 'all'
+                      ? 'bg-[#C6FF3D] text-[#0B0B0D] font-black'
+                      : 'bg-[#202023] text-[#A1A1AA] hover:text-white'
+                  }`}
+                >
+                  All ({recentBookings.length + myTripBookings.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAllRidesSubfilter('daily')}
+                  className={`px-3 py-1 rounded-lg transition-colors cursor-pointer ${
+                    allRidesSubfilter === 'daily'
+                      ? 'bg-[#C6FF3D] text-[#0B0B0D] font-black'
+                      : 'bg-[#202023] text-[#A1A1AA] hover:text-white'
+                  }`}
+                >
+                  Daily Rides ({recentBookings.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAllRidesSubfilter('outstation')}
+                  className={`px-3 py-1 rounded-lg transition-colors cursor-pointer ${
+                    allRidesSubfilter === 'outstation'
+                      ? 'bg-[#C6FF3D] text-[#0B0B0D] font-black'
+                      : 'bg-[#202023] text-[#A1A1AA] hover:text-white'
+                  }`}
+                >
+                  Outstation Trips ({myTripBookings.length})
+                </button>
+              </div>
+
+              {/* Combined and Sorted List */}
+              {(() => {
+                const combinedItems: Array<
+                  | { kind: 'daily'; item: Booking; timestamp: number }
+                  | { kind: 'outstation'; item: TripBooking; timestamp: number }
+                > = [
+                  ...recentBookings.map((b) => ({
+                    kind: 'daily' as const,
+                    item: b,
+                    timestamp: new Date(b.created_at || b.pickup_datetime).getTime()
+                  })),
+                  ...myTripBookings.map((t) => ({
+                    kind: 'outstation' as const,
+                    item: t,
+                    timestamp: new Date(t.created_at).getTime()
+                  }))
+                ]
+                  .filter((entry) => {
+                    if (allRidesSubfilter === 'daily') return entry.kind === 'daily';
+                    if (allRidesSubfilter === 'outstation') return entry.kind === 'outstation';
+                    return true;
+                  })
+                  .sort((a, b) => b.timestamp - a.timestamp);
+
+                if (combinedItems.length === 0) {
+                  return (
+                    <div className="py-8 text-center text-xs text-[#A1A1AA]">
+                      No rides found matching this filter.
+                    </div>
+                  );
+                }
+
+                return (
+                  <div className="space-y-3">
+                    {combinedItems.map((entry) => {
+                      if (entry.kind === 'daily') {
+                        const b = entry.item;
+                        return (
+                          <div
+                            key={`combined-daily-${b.id}`}
+                            className="bg-[#202023] rounded-2xl border border-[#303034] p-4 space-y-2.5 hover:border-[#C6FF3D]/40 transition-colors"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex items-center gap-2">
+                                <span className="px-2 py-0.5 rounded-full bg-[#171719] border border-[#303034] text-[10px] font-bold text-[#C6FF3D]">
+                                  🛺 Daily Ride
+                                </span>
+                                <span className="font-mono text-xs font-bold text-white">{b.booking_reference}</span>
+                              </div>
+                              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#171719] text-[#C6FF3D]">
+                                {b.status}
+                              </span>
+                            </div>
+
+                            <div className="text-xs text-white">
+                              <span className="text-[#A1A1AA]">Route: </span>
+                              {b.pickup_address} → {b.destination_address}
+                            </div>
+
+                            <div className="flex items-center justify-between pt-1 border-t border-[#303034] text-xs">
+                              <div className="text-[11px] text-[#A1A1AA]">
+                                Fare: <span className="font-black text-[#C6FF3D]">₹{b.estimated_fare}</span> • Status:{' '}
+                                <span className="text-white font-semibold">{b.payment_status || 'PENDING'}</span>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => navigate(`/booking/${b.id}`)}
+                                className="px-3 py-1 bg-[#C6FF3D] hover:bg-[#B5F028] text-[#0B0B0D] font-bold text-xs rounded-xl flex items-center gap-1 cursor-pointer"
+                              >
+                                <span>Track</span>
+                                <ArrowRight className="w-3 h-3" />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      } else {
+                        const trip = entry.item;
+                        const statusInfo = TRIP_STATUS_LABELS[trip.status] || TRIP_STATUS_LABELS.NEW;
+                        return (
+                          <div
+                            key={`combined-trip-${trip.id}`}
+                            className="bg-[#202023] rounded-2xl border border-[#303034] p-4 space-y-2.5 hover:border-[#C6FF3D]/40 transition-colors"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex items-center gap-2">
+                                <span className="px-2 py-0.5 rounded-full bg-[#171719] border border-[#303034] text-[10px] font-bold text-sky-400">
+                                  🚗 Outstation Trip
+                                </span>
+                                <span className="font-mono text-xs font-bold text-white">{trip.booking_reference}</span>
+                              </div>
+                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${statusInfo.color}`}>
+                                {statusInfo.label}
+                              </span>
+                            </div>
+
+                            <div className="text-xs text-white">
+                              <span className="text-[#A1A1AA]">Place: </span>
+                              {trip.trip_place} ({trip.days} Days • {trip.members} Riders)
+                            </div>
+
+                            <div className="flex items-center justify-between pt-1 border-t border-[#303034] text-xs">
+                              <div className="text-[11px] text-[#A1A1AA]">
+                                Quote: <span className="font-black text-[#C6FF3D]">{trip.quoted_price ? `₹${trip.quoted_price}` : 'Pending Quote'}</span> • Payment:{' '}
+                                <span className={`font-semibold ${trip.payment_status === 'PAID' ? 'text-[#C6FF3D]' : 'text-amber-400'}`}>
+                                  {trip.payment_status === 'PAID' ? 'PAID' : 'PENDING'}
+                                </span>
+                              </div>
+
+                              {trip.status === 'CONFIRMED' && !trip.customer_confirmed && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleTripConfirm(trip.id)}
+                                  disabled={tripConfirmingId === trip.id}
+                                  className="px-3 py-1 bg-[#C6FF3D] hover:bg-[#B5F028] text-[#0B0B0D] font-bold text-xs rounded-xl flex items-center gap-1 cursor-pointer"
+                                >
+                                  {tripConfirmingId === trip.id ? 'Confirming...' : 'Accept Quote'}
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      }
+                    })}
+                  </div>
+                );
+              })()}
+            </div>
+          )}
         </div>
 
         {/* Minimal Footer Note */}
@@ -1021,27 +1513,46 @@ export const CustomerDashboard: React.FC<CustomerDashboardProps> = ({ navigate }
                       </div>
 
                       {trip.quoted_price && (
-                        <div className="flex items-center justify-between pt-2 border-t border-[#303034]">
-                          <div>
-                            <span className="text-[10px] text-[#A1A1AA]">Fixed Quote: </span>
-                            <span className="text-sm font-black text-[#C6FF3D]">₹{trip.quoted_price}</span>
+                        <div className="pt-2 border-t border-[#303034] space-y-2">
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                              <span className="text-[10px] text-[#A1A1AA]">Fixed Quote: </span>
+                              <span className="text-sm font-black text-[#C6FF3D]">₹{trip.quoted_price}</span>
+                            </div>
+
+                            {trip.status === 'CONFIRMED' && !trip.customer_confirmed && (
+                              <button
+                                type="button"
+                                onClick={() => handleTripConfirm(trip.id)}
+                                disabled={tripConfirmingId === trip.id}
+                                className="px-4 py-1.5 bg-[#C6FF3D] hover:bg-[#B5F028] text-[#0B0B0D] font-black text-xs rounded-xl flex items-center gap-1.5 transition-all cursor-pointer shadow-glow-lime-sm"
+                              >
+                                {tripConfirmingId === trip.id ? (
+                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                ) : (
+                                  <CheckCircle2 className="w-3.5 h-3.5" />
+                                )}
+                                <span>Accept Quote & Confirm Trip</span>
+                              </button>
+                            )}
+
+                            {trip.customer_confirmed && (
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#C6FF3D]/10 border border-[#C6FF3D]/30 text-[10px] font-bold text-[#C6FF3D]">
+                                <CheckCircle2 className="w-3 h-3" />
+                                <span>Quote Accepted</span>
+                              </span>
+                            )}
                           </div>
 
-                          {/* Cashfree Payment Button if Confirmed & Unpaid */}
-                          {trip.status === 'CONFIRMED' && trip.payment_status !== 'PAID' && (
-                            <button
-                              type="button"
-                              onClick={() => handleTripPay(trip.id)}
-                              disabled={tripPayingId === trip.id}
-                              className="px-4 py-1.5 bg-[#C6FF3D] hover:bg-[#B5F028] text-[#0B0B0D] font-black text-xs rounded-xl flex items-center gap-1.5 transition-all"
-                            >
-                              {tripPayingId === trip.id ? (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                              ) : (
-                                <CreditCard className="w-3.5 h-3.5" />
-                              )}
-                              <span>Pay Online (Cashfree)</span>
-                            </button>
+                          {trip.payment_status === 'PAID' ? (
+                            <div className="p-2 bg-emerald-950/30 rounded-xl border border-emerald-800/40 text-[10px] text-emerald-300 flex items-center gap-1.5">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
+                              <span>Payment Confirmed (PAID)</span>
+                            </div>
+                          ) : (
+                            <p className="text-[10px] text-[#A1A1AA]">
+                              Direct payment to owner (UPI/Bank). Owner will mark as Paid upon receipt.
+                            </p>
                           )}
                         </div>
                       )}

@@ -1,4 +1,4 @@
-import { safeGetLocal, safeRemoveLocal } from '../utils/storage';
+import { safeGetLocal, safeRemoveLocal, safeGetSession, safeSetSession, safeRemoveSession } from '../utils/storage';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || '/api';
 export interface ApiResponse<T = any> {
@@ -169,6 +169,8 @@ export interface TripBooking {
   payment_status: 'PENDING' | 'PAID' | 'FAILED';
   payment_reference: string | null;
   payment_method: string | null;
+  payment_confirmed_at?: string | null;
+  payment_confirmed_by_admin_id?: number | null;
   created_at: string;
   updated_at: string;
   customer_account_email?: string;
@@ -395,19 +397,33 @@ function getCsrfTokenFromCookie(): string | null {
 }
 
 export function getStoredCsrfToken(): string | null {
-  return inMemoryCsrfToken || getCsrfTokenFromCookie();
+  if (inMemoryCsrfToken) return inMemoryCsrfToken;
+  const sessionToken = safeGetSession('kk_csrf');
+  if (sessionToken) {
+    inMemoryCsrfToken = sessionToken;
+    return sessionToken;
+  }
+  return getCsrfTokenFromCookie();
 }
 
 export function setStoredCsrfToken(token: string | null) {
   inMemoryCsrfToken = token;
+  if (token) {
+    safeSetSession('kk_csrf', token);
+  } else {
+    safeRemoveSession('kk_csrf');
+  }
 }
 
-export async function ensureCsrfToken(): Promise<string | null> {
-  const current = getStoredCsrfToken();
-  if (current) return current;
+export async function ensureCsrfToken(forceFresh: boolean = false): Promise<string | null> {
+  if (!forceFresh) {
+    const current = getStoredCsrfToken();
+    if (current) return current;
+  }
 
   if (!csrfFetchPromise) {
-    csrfFetchPromise = fetch(`${API_BASE}/auth/csrf-token`, {
+    const url = forceFresh ? `${API_BASE}/auth/csrf-token?force=true` : `${API_BASE}/auth/csrf-token`;
+    csrfFetchPromise = fetch(url, {
       method: 'GET',
       credentials: 'include',
       cache: 'no-store'
@@ -416,7 +432,7 @@ export async function ensureCsrfToken(): Promise<string | null> {
         if (!res.ok) return null;
         const data = await res.json().catch(() => ({}));
         if (data && data.success && typeof data.csrfToken === 'string') {
-          inMemoryCsrfToken = data.csrfToken;
+          setStoredCsrfToken(data.csrfToken);
           return data.csrfToken;
         }
         return null;
@@ -433,7 +449,8 @@ export async function ensureCsrfToken(): Promise<string | null> {
 async function request<T>(
   endpoint: string,
   options: RequestInit = {},
-  timeoutMs: number = 10000
+  timeoutMs: number = 10000,
+  isRetry: boolean = false
 ): Promise<ApiResponse<T>> {
   // Proactive migration safeguard: scrub any legacy localStorage token
   if (safeGetLocal('kk_token')) {
@@ -478,7 +495,20 @@ async function request<T>(
     }
 
     if (data && typeof data.csrfToken === 'string') {
-      inMemoryCsrfToken = data.csrfToken;
+      setStoredCsrfToken(data.csrfToken);
+    }
+
+    // Transparent single self-healing retry on 403 CSRF error
+    if (
+      !isRetry &&
+      res.status === 403 &&
+      typeof data.error === 'string' &&
+      data.error.toLowerCase().includes('csrf') &&
+      ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)
+    ) {
+      setStoredCsrfToken(null);
+      await ensureCsrfToken(true);
+      return request<T>(endpoint, options, timeoutMs, true);
     }
 
     if (!res.ok) {
@@ -780,10 +810,14 @@ savePushSubscription: (subscription: {
       }),
       
 
-confirmTrip: (id: number) =>
-  request<TripBooking>(`/trip-bookings/${id}/confirm`, {
-    method: 'POST'
-  })
+    confirmTrip: (id: number) =>
+      request<TripBooking>(`/trip-bookings/${id}/confirm`, {
+        method: 'POST'
+      }),
+    markPaidByOwner: (id: number) =>
+      request<TripBooking>(`/trip-bookings/owner/${id}/mark-paid`, {
+        method: 'POST'
+      })
 
       
   },

@@ -281,6 +281,8 @@ CREATE TABLE IF NOT EXISTS trip_bookings (
   payment_status VARCHAR(50) NOT NULL DEFAULT 'PENDING',
   payment_reference VARCHAR(100),
   payment_method VARCHAR(50),
+  payment_confirmed_at TIMESTAMP WITH TIME ZONE,
+  payment_confirmed_by_admin_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
@@ -591,3 +593,8 @@ WHERE LOWER(TRIM(fa.name)) = 'cross road' AND LOWER(TRIM(l.name)) = 'cross' AND 
 ALTER TABLE bookings
   ADD COLUMN IF NOT EXISTS distance_km DOUBLE PRECISION,
   ADD COLUMN IF NOT EXISTS fare_source VARCHAR(50) DEFAULT 'fixed';
+
+-- 7. Outstation Trip Manual Payment Confirmation by Admin/Owner
+ALTER TABLE trip_bookings
+  ADD COLUMN IF NOT EXISTS payment_confirmed_at TIMESTAMP WITH TIME ZONE,
+  ADD COLUMN IF NOT EXISTS payment_confirmed_by_admin_id INTEGER REFERENCES users(id) ON DELETE SET NULL;

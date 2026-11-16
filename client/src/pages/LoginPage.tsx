@@ -43,11 +43,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate }) => {
     }
   }, [user, navigate]);
 
-  useEffect(() => {
-    // Proactively initialize CSRF token on login page load
-    api.auth.getCsrfToken().catch(() => {});
-  }, []);
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);

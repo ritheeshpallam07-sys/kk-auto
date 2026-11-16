@@ -32,11 +32,6 @@ export const OwnerLoginPage: React.FC<OwnerLoginPageProps> = ({
     }
   }, [user, navigate]);
 
-  useEffect(() => {
-    // Proactively initialize CSRF token on admin portal load
-    api.auth.getCsrfToken().catch(() => {});
-  }, []);
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);

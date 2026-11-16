@@ -7,6 +7,7 @@ import {
   getCookieOptions,
   getCsrfCookieOptions,
   getClearCookieOptions,
+  getClearCsrfCookieOptions,
   generateCsrfToken,
   parseCookies
 } from '../middleware/auth';
@@ -524,9 +525,16 @@ export class AuthController {
   }
 
   public static async getCsrfToken(req: Request, res: Response) {
-    const token = generateCsrfToken();
-    if (typeof res.cookie === 'function') {
-      res.cookie('kk_csrf', token, getCsrfCookieOptions());
+    const cookies = req.cookies || parseCookies(req.headers.cookie);
+    let token = cookies['kk_csrf'];
+    const force = req.query.force === 'true';
+
+    // SEC-05: Reuse active valid CSRF cookie if present to prevent multi-tab token invalidation
+    if (!token || force || typeof token !== 'string' || token.length < 16) {
+      token = generateCsrfToken();
+      if (typeof res.cookie === 'function') {
+        res.cookie('kk_csrf', token, getCsrfCookieOptions());
+      }
     }
     return res.json({ success: true, csrfToken: token });
   }
@@ -574,7 +582,7 @@ export class AuthController {
 
       if (typeof res.clearCookie === 'function') {
         res.clearCookie('kk_token', getClearCookieOptions());
-        res.clearCookie('kk_csrf', getClearCookieOptions());
+        res.clearCookie('kk_csrf', getClearCsrfCookieOptions());
       }
 
       return res.json({ success: true, message: 'Logged out successfully.' });
@@ -583,7 +591,7 @@ export class AuthController {
       console.error('[Auth] Error during token revocation on logout:', err?.message || err);
       if (typeof res.clearCookie === 'function') {
         res.clearCookie('kk_token', getClearCookieOptions());
-        res.clearCookie('kk_csrf', getClearCookieOptions());
+        res.clearCookie('kk_csrf', getClearCsrfCookieOptions());
       }
       return res.json({ success: true, message: 'Logged out successfully.' });
     }
@@ -645,7 +653,7 @@ export class AuthController {
 
       if (typeof res.clearCookie === 'function') {
         res.clearCookie('kk_token', getClearCookieOptions());
-        res.clearCookie('kk_csrf', getClearCookieOptions());
+        res.clearCookie('kk_csrf', getClearCsrfCookieOptions());
       }
 
       return res.json({
@@ -817,7 +825,7 @@ export class AuthController {
 
       if (typeof res.clearCookie === 'function') {
         res.clearCookie('kk_token', getClearCookieOptions());
-        res.clearCookie('kk_csrf', getClearCookieOptions());
+        res.clearCookie('kk_csrf', getClearCsrfCookieOptions());
       }
 
       return res.status(200).json({

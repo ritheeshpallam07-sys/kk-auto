@@ -12,6 +12,7 @@ router.get('/contact', authenticateToken, TripBookingController.getOwnerContact)
 // Owner / Admin car/trip management (Admins only)
 router.get('/owner/all', authenticateToken, requireRole(['admin']), TripBookingController.getAllByOwner);
 router.patch('/owner/:id', authenticateToken, requireRole(['admin']), TripBookingController.updateByOwner);
+router.post('/owner/:id/mark-paid', authenticateToken, requireRole(['admin']), TripBookingController.markPaidByOwner);
 
 router.post('/:id/confirm', authenticateToken, requireRole(['customer', 'admin']), TripBookingController.confirmTrip);
 // Single booking details (customer owns or admin)

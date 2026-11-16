@@ -156,6 +156,59 @@ export class TripBookingController {
   }
 
   /**
+   * Owner marks an outstation trip as PAID after direct customer payment
+   */
+  public static async markPaidByOwner(req: Request, res: Response) {
+    try {
+      const user = req.user!;
+      if (!user || user.role !== 'admin') {
+        return res.status(403).json({
+          success: false,
+          error: 'Access denied. Admin authorization required.'
+        });
+      }
+
+      const tripId = Number(req.params.id);
+      if (!Number.isInteger(tripId) || tripId <= 0) {
+        return res.status(400).json({
+          success: false,
+          error: 'Valid trip booking ID is required.'
+        });
+      }
+
+      const updated = await TripBookingService.markTripPaidByOwner(tripId, user.id);
+
+      // Audit log the payment mark action
+      await AuditService.logAction({
+        adminId: user.id,
+        adminEmail: user.email || 'admin@clik2go.in',
+        action: 'MARK_TRIP_PAID_BY_OWNER',
+        targetType: 'trip_booking',
+        targetId: tripId,
+        details: {
+          tripId,
+          bookingReference: updated.booking_reference,
+          quotedPrice: updated.quoted_price,
+          paymentStatus: 'PAID',
+          confirmedByAdminId: user.id
+        },
+        clientIp: getClientIp(req)
+      });
+
+      return res.json({
+        success: true,
+        message: 'Trip booking payment marked as PAID.',
+        data: updated
+      });
+    } catch (err: any) {
+      return res.status(400).json({
+        success: false,
+        error: err.message || 'Failed to mark trip booking as paid.'
+      });
+    }
+  }
+
+  /**
    * Customer initiates online payment order for confirmed trip
    */
   public static async createPaymentOrder(req: Request, res: Response) {

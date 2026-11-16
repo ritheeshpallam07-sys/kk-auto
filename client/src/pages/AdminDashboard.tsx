@@ -488,6 +488,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
     await handleUpdateTrip(tripId, { quotedPrice: Number(quote) });
   };
 
+  const [markingPaidTripId, setMarkingPaidTripId] = useState<number | null>(null);
+
+  const handleMarkTripPaid = async (tripId: number) => {
+    if (!window.confirm('Confirm that direct payment (UPI/Cash/Bank Transfer) has been received for this outstation trip?')) {
+      return;
+    }
+    setMarkingPaidTripId(tripId);
+    const res = await api.tripBookings.markPaidByOwner(tripId);
+    setMarkingPaidTripId(null);
+    if (res.success) {
+      showToast('Trip marked as PAID successfully.');
+      loadAllData();
+    } else {
+      showToast(`Error: ${res.error || 'Failed to mark trip as paid.'}`);
+    }
+  };
+
   const filteredBookings = bookings.filter((b) => {
     if (statusFilter !== 'all' && b.status !== statusFilter) return false;
     if (searchQuery.trim()) {
@@ -1461,15 +1478,41 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
                       </td>
 
                       <td className="px-4 py-4">
-                        <span
-                          className={`px-2 py-1 rounded-full text-[10px] font-bold ${
-                            trip.payment_status === 'PAID'
-                              ? 'bg-[#C6FF3D]/10 text-[#C6FF3D] border border-[#36C98F]/40'
-                              : 'bg-neutral-100 text-[#A1A1AA]'
-                          }`}
-                        >
-                          {trip.payment_status}
-                        </span>
+                        <div className="flex flex-col gap-1.5 items-start">
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              trip.payment_status === 'PAID'
+                                ? 'bg-[#C6FF3D]/10 text-[#C6FF3D] border border-[#36C98F]/40'
+                                : 'bg-[#202023] text-[#A1A1AA] border border-[#303034]'
+                            }`}
+                          >
+                            {trip.payment_status}
+                          </span>
+
+                          {trip.payment_status === 'PAID' ? (
+                            <div className="text-[9px] text-[#A1A1AA]">
+                              {trip.payment_confirmed_at
+                                ? new Date(trip.payment_confirmed_at).toLocaleDateString('en-IN', {
+                                    day: 'numeric',
+                                    month: 'short',
+                                    hour: '2-digit',
+                                    minute: '2-digit'
+                                  })
+                                : 'Direct Payment'}
+                            </div>
+                          ) : (
+                            trip.quoted_price && trip.quoted_price > 0 && (
+                              <button
+                                type="button"
+                                onClick={() => handleMarkTripPaid(trip.id)}
+                                disabled={markingPaidTripId === trip.id}
+                                className="px-2.5 py-1 bg-[#C6FF3D] hover:bg-[#B5F028] text-[#0B0B0D] font-black rounded-lg text-[10px] transition-colors shadow-xs disabled:opacity-50 cursor-pointer"
+                              >
+                                {markingPaidTripId === trip.id ? 'Marking...' : 'Mark as Paid'}
+                              </button>
+                            )
+                          )}
+                        </div>
                       </td>
 
                       <td className="px-4 py-4">
@@ -1488,6 +1531,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
                           <option value="COMPLETED">COMPLETED</option>
                           <option value="CANCELLED">CANCELLED</option>
                         </select>
+                        <div className="mt-1.5">
+                          {trip.customer_confirmed ? (
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-[#C6FF3D]/10 text-[#C6FF3D] text-[9px] font-bold border border-[#C6FF3D]/30">
+                              Quote Accepted
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-[#202023] text-[#A1A1AA] text-[9px] font-semibold border border-[#303034]">
+                              Awaiting Customer
+                            </span>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}
