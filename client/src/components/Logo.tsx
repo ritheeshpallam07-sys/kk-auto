@@ -51,7 +51,7 @@ export const Logo: React.FC<LogoProps> = ({ size = 'md', showTagline = false }) 
         </div>
         {showTagline && (
           <span className={`font-semibold tracking-normal mt-1 leading-tight hidden sm:inline-block ${taglineSizes[size]} text-[#A1A1AA]`}>
-            Your Ride, Just a Tap Away
+            Your Ride, Just a Click Away.
           </span>
         )}
       </div>
