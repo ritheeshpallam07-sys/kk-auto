@@ -415,6 +415,8 @@ export function setStoredCsrfToken(token: string | null) {
   }
 }
 
+const CSRF_FETCH_TIMEOUT_MS = 8000;
+
 export async function ensureCsrfToken(forceFresh: boolean = false): Promise<string | null> {
   if (!forceFresh) {
     const current = getStoredCsrfToken();
@@ -423,10 +425,14 @@ export async function ensureCsrfToken(forceFresh: boolean = false): Promise<stri
 
   if (!csrfFetchPromise) {
     const url = forceFresh ? `${API_BASE}/auth/csrf-token?force=true` : `${API_BASE}/auth/csrf-token`;
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), CSRF_FETCH_TIMEOUT_MS);
+
     csrfFetchPromise = fetch(url, {
       method: 'GET',
       credentials: 'include',
-      cache: 'no-store'
+      cache: 'no-store',
+      signal: controller.signal
     })
       .then(async (res) => {
         if (!res.ok) return null;
@@ -439,6 +445,7 @@ export async function ensureCsrfToken(forceFresh: boolean = false): Promise<stri
       })
       .catch(() => null)
       .finally(() => {
+        clearTimeout(timeoutId);
         csrfFetchPromise = null;
       });
   }
@@ -482,7 +489,6 @@ async function request<T>(
       cache: 'no-store',
       signal: options.signal || controller.signal
     });
-    clearTimeout(timeoutId);
 
     let data: any = {};
     const text = await res.text();
@@ -524,13 +530,14 @@ async function request<T>(
       status: res.status
     };
   } catch (err: any) {
-    clearTimeout(timeoutId);
     const isTimeout = err.name === 'AbortError';
     return {
       success: false,
       status: 0,
       error: isTimeout ? 'Connection timed out. Please check your internet.' : (err.message || 'Network error')
     };
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
@@ -554,10 +561,13 @@ export const api = {
     }),
     getCsrfToken: () => request<{ csrfToken: string }>('/auth/csrf-token'),
     logout: async () => {
+      const tokenAtLogout = inMemoryCsrfToken;
       try {
         return await request('/auth/logout', { method: 'POST' });
       } finally {
-        inMemoryCsrfToken = null;
+        if (inMemoryCsrfToken === tokenAtLogout) {
+          inMemoryCsrfToken = null;
+        }
       }
     },
     forgotPassword: (email: string) =>
@@ -580,7 +590,7 @@ export const api = {
         method: 'POST',
         body: JSON.stringify(data)
       }),
-    me: (timeoutMs = 7000) => request<User>('/auth/me', {}, timeoutMs),
+    me: (timeoutMs = 15000) => request<User>('/auth/me', {}, timeoutMs),
     acceptTerms: (version = '1.0') =>
       request<User>('/auth/accept-terms', {
         method: 'POST',

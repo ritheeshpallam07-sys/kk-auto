@@ -26,6 +26,19 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate }) => {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showFormDuringCheck, setShowFormDuringCheck] = useState(false);
+
+  // Never keep the login form hidden indefinitely during slow/cold-start session checks
+  useEffect(() => {
+    if (!isLoading || isSubmitting) {
+      setShowFormDuringCheck(false);
+      return;
+    }
+    const timer = setTimeout(() => {
+      setShowFormDuringCheck(true);
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [isLoading, isSubmitting]);
 
   // If a valid session is already active or restored, navigate to the correct dashboard immediately
   useEffect(() => {
@@ -74,7 +87,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate }) => {
     }
   };
 
-  if (isLoading) {
+  if (isLoading && !isSubmitting && !showFormDuringCheck) {
     return (
       <div className="min-h-[85vh] flex flex-col items-center justify-center gap-3 bg-[#0B0B0D] text-white safe-top safe-bottom">
         <Loader2 className="w-8 h-8 animate-spin text-[#C6FF3D]" />
@@ -133,6 +146,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate }) => {
             <span>Driver</span>
           </button>
         </div>
+
+        {isLoading && !isSubmitting && showFormDuringCheck && (
+          <div className="p-3 rounded-xl bg-amber-950/30 border border-amber-800/60 text-amber-300 text-xs flex items-center gap-2">
+            <Loader2 className="w-3.5 h-3.5 animate-spin flex-shrink-0" />
+            <span>Still checking your previous session — you can sign in below.</span>
+          </div>
+        )}
 
         {error && (
           <div className="p-3.5 rounded-xl bg-rose-950/40 border border-rose-800 text-rose-300 text-xs flex items-center gap-2.5">

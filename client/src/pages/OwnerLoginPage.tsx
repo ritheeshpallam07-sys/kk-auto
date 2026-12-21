@@ -24,6 +24,19 @@ export const OwnerLoginPage: React.FC<OwnerLoginPageProps> = ({
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showFormDuringCheck, setShowFormDuringCheck] = useState(false);
+
+  // Never keep the owner login form hidden indefinitely during slow/cold-start session checks
+  useEffect(() => {
+    if (!isLoading || isSubmitting) {
+      setShowFormDuringCheck(false);
+      return;
+    }
+    const timer = setTimeout(() => {
+      setShowFormDuringCheck(true);
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [isLoading, isSubmitting]);
 
   // If already authenticated as admin, navigate directly to owner dashboard
   useEffect(() => {
@@ -59,7 +72,7 @@ export const OwnerLoginPage: React.FC<OwnerLoginPageProps> = ({
     navigate('/owner/dashboard');
   };
 
-  if (isLoading) {
+  if (isLoading && !isSubmitting && !showFormDuringCheck) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-3 bg-[#0B0B0D] text-white safe-top safe-bottom">
         <Loader2 className="w-8 h-8 animate-spin text-[#C6FF3D]" />
@@ -108,6 +121,13 @@ export const OwnerLoginPage: React.FC<OwnerLoginPageProps> = ({
             >
               Auto-fill
             </button>
+          </div>
+        )}
+
+        {isLoading && !isSubmitting && showFormDuringCheck && (
+          <div className="mb-4 p-3 rounded-xl bg-amber-950/30 border border-amber-800/60 text-amber-300 text-xs flex items-center gap-2">
+            <Loader2 className="w-3.5 h-3.5 animate-spin flex-shrink-0" />
+            <span>Still checking your previous session — you can sign in below.</span>
           </div>
         )}
 

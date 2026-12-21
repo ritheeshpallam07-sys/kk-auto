@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { flushSync } from 'react-dom';
 import { User, api, setStoredCsrfToken } from '../api/client';
 import { safeGetLocal, safeRemoveLocal, safeSetLocal } from '../utils/storage';
 
@@ -53,21 +54,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isLoading, setIsLoading] = useState<boolean>(initialHasSession);
   const [sessionError, setSessionError] = useState<string | null>(null);
   const isCheckingRef = React.useRef(false);
+  const sessionCheckGenRef = React.useRef(0);
 
   const checkSession = async () => {
     if (isCheckingRef.current) return;
+    const checkGen = ++sessionCheckGenRef.current;
     isCheckingRef.current = true;
     setIsLoading(true);
 
     try {
-      const res = await api.auth.me();
+      let res = await api.auth.me(15000);
+      if (checkGen !== sessionCheckGenRef.current) return;
+
+      // Single automatic retry for transient cold-start/timeout/5xx responses
+      const isTransientFailure = res.status === 0 || (typeof res.status === 'number' && res.status >= 500);
+      if (!res.success && isTransientFailure) {
+        await new Promise((resolve) => setTimeout(resolve, 1000));
+        if (checkGen !== sessionCheckGenRef.current) return;
+        res = await api.auth.me(20000);
+        if (checkGen !== sessionCheckGenRef.current) return;
+      }
+
       if (res.success && res.data) {
         setUser(res.data);
         setSessionError(null);
         safeSetLocal('kk_has_session', 'true');
         safeSetLocal('kk_user_role', res.data.role);
-      } else if (res.status === 401 || res.status === 403) {
-        // No active session or deactivated - clean unauthenticated state
+      } else if (res.status === 401 || res.status === 403 || res.status === 404) {
+        // No active session, deactivated, or missing account - clean unauthenticated state
         setUser(null);
         setSessionError(null);
         safeRemoveLocal('kk_has_session');
@@ -79,14 +93,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setSessionError(res.error || 'Server temporarily unreachable. Please check connection and retry.');
       }
     } catch (err: any) {
+      if (checkGen !== sessionCheckGenRef.current) return;
       setSessionError(err.message || 'Connection error');
     } finally {
       // Proactively scrub any legacy localStorage token during session check
       if (safeGetLocal('kk_token')) {
         safeRemoveLocal('kk_token');
       }
-      isCheckingRef.current = false;
-      setIsLoading(false);
+      if (checkGen === sessionCheckGenRef.current) {
+        isCheckingRef.current = false;
+        setIsLoading(false);
+      }
     }
   };
 
@@ -122,6 +139,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       };
     }
 
+    if (meRes.status === 404) {
+      setStoredCsrfToken(null);
+      return {
+        ok: false,
+        error: 'Your account could not be found. Please sign in again or contact support.'
+      };
+    }
+
     return {
       ok: false,
       error: meRes.error || 'Could not confirm your login session with Clik2Go servers. Please try again.'
@@ -129,6 +154,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const login = async (identifier: string, pass: string) => {
+    sessionCheckGenRef.current++;
+    isCheckingRef.current = false;
     setIsLoading(true);
     setSessionError(null);
     try {
@@ -202,21 +229,27 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const logout = async () => {
-    try {
-      await api.auth.logout();
-    } catch (err) {
+  const logout = () => {
+    sessionCheckGenRef.current++;
+    isCheckingRef.current = false;
+
+    // Kick off server logout first so request() can read any active CSRF token synchronously
+    void api.auth.logout().catch((err) => {
       console.error('[Auth] Server logout notification failed:', err);
-    } finally {
-      safeRemoveLocal('kk_has_session');
-      safeRemoveLocal('kk_user_role');
-      safeRemoveLocal('kk_saved_user');
-      safeRemoveLocal('kk_token');
-      setStoredCsrfToken(null);
+    });
+
+    // Clear local UI and storage state immediately so navigation to /login never blocks
+    safeRemoveLocal('kk_has_session');
+    safeRemoveLocal('kk_user_role');
+    safeRemoveLocal('kk_saved_user');
+    safeRemoveLocal('kk_token');
+    setStoredCsrfToken(null);
+    // Flush local React auth state synchronously so immediate navigate('/login') never sees a stale user
+    flushSync(() => {
       setUser(null);
       setSessionError(null);
       setIsLoading(false);
-    }
+    });
   };
 
   const refreshUser = async (): Promise<User | null> => {
@@ -230,8 +263,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return res.data;
     }
 
-    if (res.status === 401 || res.status === 403) {
-      await logout();
+    if (res.status === 401 || res.status === 403 || res.status === 404) {
+      logout();
     }
     return null;
   };
