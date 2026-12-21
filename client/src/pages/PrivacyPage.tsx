@@ -209,7 +209,7 @@ export const PrivacyPage: React.FC<PrivacyPageProps> = ({ navigate }) => {
                 <ul className="list-disc list-inside space-y-1 pl-2 text-[#A1A1AA]">
                   <li><strong className="text-white">Cloud Hosting & Database:</strong> Secure PostgreSQL database and application hosting infrastructure.</li>
                   <li><strong className="text-white">Transactional Email Delivery:</strong> Standard SMTP services (e.g. NodeMailer) used solely to transmit email verification OTPs and essential notices.</li>
-                  <li><strong className="text-white">Payment Gateway Partners:</strong> Regulated payment gateways (such as Cashfree Payments) when processing authorized outstation car bookings.</li>
+                  <li><strong className="text-white">Payment Records:</strong> Daily auto rides are paid directly to the driver using Cash or UPI (confirmed by the driver in the app), and outstation car trips are paid directly to the owner using UPI or bank transfer (manually confirmed by the owner). Clik2Go records the resulting payment method and confirmation status for receipts and dispute resolution.</li>
                 </ul>
               </div>
             </div>

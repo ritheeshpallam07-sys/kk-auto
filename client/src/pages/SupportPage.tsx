@@ -396,9 +396,9 @@ export const SupportPage: React.FC<SupportPageProps> = ({ navigate }) => {
                 </p>
               </div>
               <div className="p-4 bg-[#171719] border border-[#303034] rounded-2xl space-y-1.5">
-                <h3 className="font-bold text-white">How do I pay my driver?</h3>
+                <h3 className="font-bold text-white">How do I pay for rides and trips?</h3>
                 <p className="text-[#A1A1AA] leading-relaxed">
-                  Pay directly via Google Pay/PhonePe QR or in cash upon reaching your destination. The driver will confirm receipt on their phone to unlock your receipt.
+                  For daily auto rides, pay your assigned driver directly using Cash or UPI; the driver confirms payment received in the driver app (any Google Pay button opens the app without a pre-filled payment). For outstation car trips, accept the owner&apos;s quote and pay the owner directly via UPI or bank transfer; the owner manually confirms payment once received.
                 </p>
               </div>
               <div className="p-4 bg-[#171719] border border-[#303034] rounded-2xl space-y-1.5">

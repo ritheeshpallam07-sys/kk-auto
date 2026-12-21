@@ -1,0 +1,16 @@
+# Primary mechanism for excluding private app pages from search results is
+# <meta name="robots" content="noindex, nofollow">, so crawlers must be allowed
+# to fetch pages to read those directives.
+User-agent: *
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+Sitemap: https://clik2go.in/sitemap.xml

@@ -1,13 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { AuthProvider } from './context/AuthContext';
+import { AuthProvider, hasSavedSession } from './context/AuthContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { SplashScreen } from './components/SplashScreen';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { safeGetSession, safeSetSession } from './utils/storage';
+import { useDocumentMeta } from './utils/seo';
 
 import { LandingPage } from './pages/LandingPage';
+import { KalikiriAutoBookingPage } from './pages/KalikiriAutoBookingPage';
+import { OutstationTripsPage } from './pages/OutstationTripsPage';
+import { DriverInfoPage } from './pages/DriverInfoPage';
 import { LoginPage } from './pages/LoginPage';
 import { OwnerLoginPage } from './pages/OwnerLoginPage';
 import { RegisterPage } from './pages/RegisterPage';
@@ -40,8 +44,14 @@ export const App: React.FC = () => {
   );
 
   const [showSplash, setShowSplash] = useState<boolean>(() => {
-    return !safeGetSession('kk_splash_seen');
+    if (safeGetSession('kk_splash_seen')) return false;
+    const initialPath = normalizePath(window.location.pathname || '/');
+    // Skip full-screen splash for fresh unauthenticated visitors landing on the public homepage
+    if (initialPath === '/' && !hasSavedSession()) return false;
+    return true;
   });
+
+  useDocumentMeta(currentPath);
 
   useEffect(() => {
     const onPopState = () => {
@@ -80,6 +90,18 @@ export const App: React.FC = () => {
 
     if (currentPath === '/' || currentPath === '') {
       return <LandingPage navigate={navigate} />;
+    }
+
+    if (currentPath === '/kalikiri-auto-booking') {
+      return <KalikiriAutoBookingPage navigate={navigate} />;
+    }
+
+    if (currentPath === '/outstation-trips') {
+      return <OutstationTripsPage navigate={navigate} />;
+    }
+
+    if (currentPath === '/drivers') {
+      return <DriverInfoPage navigate={navigate} />;
     }
 
     if (currentPath === '/login') {
@@ -290,12 +312,16 @@ export const App: React.FC = () => {
           The page you requested does not exist or has been moved.
         </p>
 
-        <button
-          onClick={() => navigate('/')}
+        <a
+          href="/"
+          onClick={(e) => {
+            e.preventDefault();
+            navigate('/');
+          }}
           className="px-6 py-2.5 bg-[#C6FF3D] hover:bg-[#B5F028] text-[#0B0B0D] font-black text-xs rounded-xl shadow-glow-lime transition-all"
         >
           Go to Home
-        </button>
+        </a>
       </div>
     );
   };

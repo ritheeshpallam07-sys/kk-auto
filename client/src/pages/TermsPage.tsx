@@ -106,7 +106,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({ navigate }) => {
             </div>
             <h3 className="text-sm font-bold text-white">Designated Service Area</h3>
             <p className="text-xs text-[#A1A1AA] leading-relaxed">
-              Services operate strictly within our single designated operating town/service area and authorized zone routes.
+              Local auto-rickshaw rides operate within Kalikiri, Annamayya District, Andhra Pradesh and its authorized zone routes.
             </p>
           </div>
         </div>
@@ -135,7 +135,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({ navigate }) => {
               <span>Designated Service Area & Coverage</span>
             </h2>
             <p>
-              Clik2Go currently operates in <strong className="text-white">one designated local town/city and its surrounding authorized route zones only</strong>.
+              For local auto-rickshaw rides, Clik2Go currently operates in <strong className="text-white">Kalikiri, Annamayya District, Andhra Pradesh and its surrounding authorized route zones only</strong>.
             </p>
             <ul className="list-disc list-inside space-y-1.5 pl-2 text-xs text-[#A1A1AA]">
               <li>Bookings are valid only for pickups and destinations located within the established zone boundaries of our designated operating town.</li>
@@ -237,13 +237,13 @@ export const TermsPage: React.FC<TermsPageProps> = ({ navigate }) => {
             </p>
             <ul className="list-disc list-inside space-y-2 pl-2 text-xs text-[#A1A1AA]">
               <li>
-                <strong className="text-white">Cash Payment:</strong> Pay the exact cash amount directly to the driver upon ride completion. The driver confirms receipt on their mobile application.
+                <strong className="text-white">Daily Auto Ride Cash Payment:</strong> Pay the exact cash amount directly to the driver upon ride completion. The driver confirms payment received in the driver application.
               </li>
               <li>
-                <strong className="text-white">Driver UPI QR Payment:</strong> Scan the driver&apos;s dynamic or personal UPI QR code displayed on the driver&apos;s device using any UPI application (Google Pay, PhonePe, Paytm, BHIM, etc.) for the exact ride fare.
+                <strong className="text-white">Daily Auto Ride Direct UPI Payment:</strong> Pay the driver directly using a UPI application (Google Pay, PhonePe, Paytm, BHIM, etc.) for the exact ride fare. Any UPI app launcher in the app opens Google Pay without initiating a pre-filled payment. The driver confirms payment received in the driver application.
               </li>
               <li>
-                <strong className="text-white">Online Gateway Payment:</strong> Available for confirmed intercity / outstation car trips through our integrated gateway partners.
+                <strong className="text-white">Outstation Trip Direct Manual Payment:</strong> Confirmed intercity / outstation car trips do not use an in-app payment gateway checkout. After accepting the owner&apos;s quote, the customer pays the owner directly via UPI or bank transfer outside the app, and the owner manually marks the payment as Paid once received.
               </li>
             </ul>
           </section>
@@ -255,7 +255,7 @@ export const TermsPage: React.FC<TermsPageProps> = ({ navigate }) => {
               <span>Refund Policy for Duplicate Payments</span>
             </h2>
             <p>
-              Because ride fares for daily auto rides are settled directly upon ride completion via Cash or direct UPI:
+              Because ride and trip fares are paid directly via Cash, UPI, or bank transfer:
             </p>
             <ul className="list-disc list-inside space-y-2 pl-2 text-xs text-[#A1A1AA]">
               <li>

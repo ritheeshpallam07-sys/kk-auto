@@ -1,6 +1,6 @@
 import React from 'react';
 import { Logo } from './Logo';
-import { Phone, Mail, Globe, ShieldCheck } from 'lucide-react';
+import { Mail, ShieldCheck } from 'lucide-react';
 
 interface FooterProps {
   navigate: (path: string) => void;
@@ -8,6 +8,11 @@ interface FooterProps {
 }
 
 export const Footer: React.FC<FooterProps> = ({ navigate, currentPath }) => {
+  const go = (path: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    navigate(path);
+  };
+
   // Determine if on a dashboard, ride, or profile page where repeated marketing sections should be omitted
   const isDashboardPage =
     currentPath === '/my-rides' ||
@@ -50,84 +55,95 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPath }) => {
 
               <ul className="space-y-2 text-xs">
                 <li>
-                  <button
-                    onClick={() => navigate('/')}
-                    className="hover:text-[#C6FF3D] transition-colors"
-                  >
+                  <a href="/" onClick={go('/')} className="hover:text-[#C6FF3D] transition-colors">
                     Home
-                  </button>
+                  </a>
                 </li>
 
                 <li>
-                  <button
-                    onClick={() => navigate('/book')}
-                    className="hover:text-[#C6FF3D] transition-colors"
+                  <a
+                    href="/kalikiri-auto-booking"
+                    onClick={go('/kalikiri-auto-booking')}
+                    className="hover:text-[#FA6F09] transition-colors"
                   >
-                    Book an Auto
-                  </button>
+                    Kalikiri Auto Booking
+                  </a>
                 </li>
 
                 <li>
-                  <button
-                    onClick={() => navigate('/my-daily-rides')}
+                  <a
+                    href="/outstation-trips"
+                    onClick={go('/outstation-trips')}
+                    className="hover:text-[#FA6F09] transition-colors"
+                  >
+                    Outstation Trip Requests
+                  </a>
+                </li>
+
+                <li>
+                  <a
+                    href="/drivers"
+                    onClick={go('/drivers')}
+                    className="hover:text-[#FA6F09] transition-colors"
+                  >
+                    Driver Registration
+                  </a>
+                </li>
+
+                <li>
+                  <a href="/book" onClick={go('/book')} className="hover:text-[#C6FF3D] transition-colors">
+                    Book an Auto
+                  </a>
+                </li>
+
+                <li>
+                  <a
+                    href="/my-daily-rides"
+                    onClick={go('/my-daily-rides')}
                     className="hover:text-[#C6FF3D] transition-colors"
                   >
                     My Daily Rides
-                  </button>
+                  </a>
                 </li>
 
                 <li>
-                  <button
-                    onClick={() => navigate('/my-outstation-trips')}
+                  <a
+                    href="/my-outstation-trips"
+                    onClick={go('/my-outstation-trips')}
                     className="hover:text-[#C6FF3D] transition-colors"
                   >
                     My Outstation Trips
-                  </button>
+                  </a>
                 </li>
 
                 <li>
-                  <button
-                    onClick={() => navigate('/all-rides')}
-                    className="hover:text-[#C6FF3D] transition-colors"
-                  >
+                  <a href="/all-rides" onClick={go('/all-rides')} className="hover:text-[#C6FF3D] transition-colors">
                     All Rides
-                  </button>
+                  </a>
                 </li>
 
                 <li>
-                  <button
-                    onClick={() => navigate('/profile')}
-                    className="hover:text-[#C6FF3D] transition-colors"
-                  >
+                  <a href="/profile" onClick={go('/profile')} className="hover:text-[#C6FF3D] transition-colors">
                     Profile & Settings
-                  </button>
+                  </a>
                 </li>
 
                 <li>
-                  <button
-                    onClick={() => navigate('/terms')}
-                    className="hover:text-[#C6FF3D] transition-colors"
-                  >
+                  <a href="/terms" onClick={go('/terms')} className="hover:text-[#C6FF3D] transition-colors">
                     Terms & Conditions
-                  </button>
+                  </a>
                 </li>
 
                 <li>
-                  <button
-                    onClick={() => navigate('/privacy')}
-                    className="hover:text-[#C6FF3D] transition-colors"
-                  >
+                  <a href="/privacy" onClick={go('/privacy')} className="hover:text-[#C6FF3D] transition-colors">
                     Privacy Policy
-                  </button>
+                  </a>
                 </li>
 
                 <li>
-                  <button
-                    onClick={() => navigate('/support')}
-                    className="hover:text-[#C6FF3D] transition-colors"
-                  >
+                  <a href="/support" onClick={go('/support')} className="hover:text-[#C6FF3D] transition-colors">
                     Help & Support
-                  </button>
+                  </a>
                 </li>
               </ul>
             </div>
@@ -143,7 +159,7 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPath }) => {
                 <li>Scheduled Daily Commutes</li>
                 <li>Fixed Transparent Routes</li>
                 <li>Intercity Car & Trip Booking</li>
-                <li>Instant Cashless & Online Checkout</li>
+                <li>Instant Cashless &amp; Direct Settlement</li>
               </ul>
             </div>
 
@@ -156,20 +172,10 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPath }) => {
               <ul className="space-y-2.5 text-xs text-[#A1A1AA]">
                 <li className="flex items-center gap-2.5">
                   <div className="w-7 h-7 rounded-lg bg-[#171719] border border-[#303034] flex items-center justify-center text-[#C6FF3D]">
-                    <Phone className="w-3.5 h-3.5" />
-                  </div>
-                  <div>
-                    <div className="text-[10px] uppercase font-bold text-[#A1A1AA]">Helpline</div>
-                    <span className="font-semibold text-white">24/7 Booking Support</span>
-                  </div>
-                </li>
-
-                <li className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 rounded-lg bg-[#171719] border border-[#303034] flex items-center justify-center text-[#C6FF3D]">
                     <Mail className="w-3.5 h-3.5" />
                   </div>
                   <div>
-                    <div className="text-[10px] uppercase font-bold text-[#A1A1AA]">Email</div>
+                    <div className="text-[10px] uppercase font-bold text-[#A1A1AA]">Support Email</div>
                     <a href="mailto:supportclik2go@gmail.com" className="font-semibold text-white hover:text-[#C6FF3D] transition-colors">
                       supportclik2go@gmail.com
                     </a>
@@ -177,12 +183,13 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPath }) => {
                 </li>
 
                 <li className="pt-1">
-                  <button
-                    onClick={() => navigate('/support')}
+                  <a
+                    href="/support"
+                    onClick={go('/support')}
                     className="text-xs font-bold text-[#C6FF3D] hover:underline flex items-center gap-1"
                   >
                     Visit Support Desk →
-                  </button>
+                  </a>
                 </li>
               </ul>
             </div>
@@ -196,28 +203,55 @@ export const Footer: React.FC<FooterProps> = ({ navigate, currentPath }) => {
             © {new Date().getFullYear()} <strong className="text-white">Clik2Go</strong>. All rights reserved.
           </div>
           <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 text-[11px]">
-            <button
-              onClick={() => navigate('/support')}
-              className="hover:text-[#C6FF3D] transition-colors"
+            <a
+              href="/kalikiri-auto-booking"
+              onClick={go('/kalikiri-auto-booking')}
+              className="hover:text-[#FA6F09] transition-colors py-1"
+            >
+              Auto Booking
+            </a>
+            <span>•</span>
+            <a
+              href="/outstation-trips"
+              onClick={go('/outstation-trips')}
+              className="hover:text-[#FA6F09] transition-colors py-1"
+            >
+              Outstation Trips
+            </a>
+            <span>•</span>
+            <a
+              href="/drivers"
+              onClick={go('/drivers')}
+              className="hover:text-[#FA6F09] transition-colors py-1"
+            >
+              Drivers
+            </a>
+            <span>•</span>
+            <a
+              href="/support"
+              onClick={go('/support')}
+              className="hover:text-[#C6FF3D] transition-colors py-1"
             >
               Help & Support
-            </button>
+            </a>
             <span>•</span>
-            <button
-              onClick={() => navigate('/terms')}
-              className="hover:text-[#C6FF3D] transition-colors"
+            <a
+              href="/terms"
+              onClick={go('/terms')}
+              className="hover:text-[#C6FF3D] transition-colors py-1"
             >
               Terms & Conditions
-            </button>
+            </a>
             <span>•</span>
-            <button
-              onClick={() => navigate('/privacy')}
-              className="hover:text-[#C6FF3D] transition-colors"
+            <a
+              href="/privacy"
+              onClick={go('/privacy')}
+              className="hover:text-[#C6FF3D] transition-colors py-1"
             >
               Privacy Policy
-            </button>
+            </a>
             <span>•</span>
-            <a href="https://clik2go.in" target="_blank" rel="noopener noreferrer" className="hover:text-[#C6FF3D] transition-colors">
+            <a href="https://clik2go.in" target="_blank" rel="noopener noreferrer" className="hover:text-[#C6FF3D] transition-colors py-1">
               clik2go.in
             </a>
           </div>

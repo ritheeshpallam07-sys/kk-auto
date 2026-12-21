@@ -160,20 +160,26 @@ export const Navbar: React.FC<NavbarProps> = ({
           <div className="p-4 bg-[#171719] border-b border-[#303034] space-y-2">
             <p className="text-xs text-[#A1A1AA]">Sign in to book rides, track history, and access quick fares</p>
             <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => handleNav('/login')}
+              <a
+                href="/login"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNav('/login');
+                }}
                 className="w-full py-2 bg-[#C6FF3D] hover:bg-[#B5F028] text-[#0B0B0D] font-black text-xs rounded-xl transition-all text-center"
               >
                 Log In
-              </button>
-              <button
-                type="button"
-                onClick={() => handleNav('/register')}
+              </a>
+              <a
+                href="/register"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNav('/register');
+                }}
                 className="w-full py-2 bg-[#202023] hover:bg-[#303034] text-white border border-[#303034] font-bold text-xs rounded-xl transition-all text-center"
               >
                 Sign Up
-              </button>
+              </a>
             </div>
           </div>
         )}
@@ -485,31 +491,76 @@ export const Navbar: React.FC<NavbarProps> = ({
               </ul>
             </div>
 
+            {/* Public Service Pages */}
+            <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-2 py-1 text-[11px] text-[#A1A1AA]">
+              <a
+                href="/kalikiri-auto-booking"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNav('/kalikiri-auto-booking');
+                }}
+                className="hover:text-[#FA6F09] transition-colors py-1"
+              >
+                Auto Booking
+              </a>
+              <span>•</span>
+              <a
+                href="/outstation-trips"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNav('/outstation-trips');
+                }}
+                className="hover:text-[#FA6F09] transition-colors py-1"
+              >
+                Outstation Trips
+              </a>
+              <span>•</span>
+              <a
+                href="/drivers"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNav('/drivers');
+                }}
+                className="hover:text-[#FA6F09] transition-colors py-1"
+              >
+                Drivers
+              </a>
+            </div>
+
             {/* Legal Links (Always Preserved) */}
             <div className="flex flex-wrap items-center justify-center gap-3 py-2 text-[11px] text-[#A1A1AA]">
-              <button
-                type="button"
-                onClick={() => handleNav('/support')}
-                className="hover:text-[#C6FF3D] transition-colors"
+              <a
+                href="/support"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNav('/support');
+                }}
+                className="hover:text-[#C6FF3D] transition-colors py-1"
               >
                 Help & Support
-              </button>
+              </a>
               <span>•</span>
-              <button
-                type="button"
-                onClick={() => handleNav('/terms')}
-                className="hover:text-[#C6FF3D] transition-colors"
+              <a
+                href="/terms"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNav('/terms');
+                }}
+                className="hover:text-[#C6FF3D] transition-colors py-1"
               >
                 Terms & Conditions
-              </button>
+              </a>
               <span>•</span>
-              <button
-                type="button"
-                onClick={() => handleNav('/privacy')}
-                className="hover:text-[#C6FF3D] transition-colors"
+              <a
+                href="/privacy"
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNav('/privacy');
+                }}
+                className="hover:text-[#C6FF3D] transition-colors py-1"
               >
                 Privacy Policy
-              </button>
+              </a>
             </div>
 
           </div>

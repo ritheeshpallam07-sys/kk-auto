@@ -23,7 +23,14 @@ export default defineConfig({
         skipWaiting: true,
         importScripts: ['/push-sw.js'],
         navigateFallback: 'index.html',
-        navigateFallbackDenylist: [/^\/api\//]
+        navigateFallbackDenylist: [
+          /^\/api\//,
+          /^\/robots\.txt$/,
+          /^\/sitemap.*\.xml$/,
+          /^\/\.well-known\//,
+          /^\/llms\.txt$/,
+          /^\/manifest\.webmanifest$/
+        ]
       },
       manifest: {
         name: 'Clik2Go',

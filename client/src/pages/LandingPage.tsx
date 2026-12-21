@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { CustomerDashboard } from './CustomerDashboard';
-import { LoginPage } from './LoginPage';
+import { PublicHomePage } from './PublicHomePage';
 import { Loader2, ShieldAlert } from 'lucide-react';
 
 interface LandingPageProps {
@@ -65,9 +65,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ navigate }) => {
     );
   }
 
-  // When a user opens Clik2Go without a valid login session, show Login / Sign Up page first
+  // When a user opens Clik2Go without a valid login session, show the public SEO homepage
   if (!user) {
-    return <LoginPage navigate={navigate} />;
+    return <PublicHomePage navigate={navigate} />;
   }
 
   if (isDriver) {
