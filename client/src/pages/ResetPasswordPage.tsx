@@ -137,8 +137,8 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ navigate }
   };
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center py-8 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#0B0B0D] text-white safe-top safe-bottom">
-      <div className="max-w-md w-full space-y-6 bg-[#171719] p-6 sm:p-10 rounded-3xl shadow-card border border-[#303034]">
+    <div className="min-h-[85vh] flex items-center justify-center py-8 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#090909] text-white safe-top safe-bottom">
+      <div className="max-w-md w-full space-y-6 bg-[#151515] p-6 sm:p-10 rounded-3xl shadow-card border border-[#2A2A2A]">
         
         {/* Brand Header */}
         <div className="text-center">
@@ -148,7 +148,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ navigate }
           <h2 className="text-2xl font-black text-white tracking-tight">
             Create New Password
           </h2>
-          <p className="text-xs text-[#A1A1AA] mt-1">
+          <p className="text-xs text-[#B8B8B8] mt-1">
             Choose a strong, 12+ character password to secure your account
           </p>
         </div>
@@ -156,8 +156,8 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ navigate }
         {/* Verifying Link State */}
         {isVerifying && (
           <div className="py-12 text-center space-y-3">
-            <div className="w-10 h-10 border-3 border-[#C6FF3D] border-t-transparent rounded-full animate-spin mx-auto" />
-            <p className="text-xs text-[#A1A1AA] font-medium">Validating recovery link...</p>
+            <div className="w-10 h-10 border-3 border-[#B7F52A] border-t-transparent rounded-full animate-spin mx-auto" />
+            <p className="text-xs text-[#B8B8B8] font-medium">Validating recovery link...</p>
           </div>
         )}
 
@@ -170,7 +170,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ navigate }
 
             <div className="space-y-2">
               <h3 className="text-base font-bold text-white">Recovery Link Expired or Invalid</h3>
-              <p className="text-xs text-[#A1A1AA] leading-relaxed">
+              <p className="text-xs text-[#B8B8B8] leading-relaxed">
                 {tokenError || 'This password reset link is invalid, has already been used, or has expired after 15 minutes.'}
               </p>
             </div>
@@ -178,7 +178,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ navigate }
             <button
               type="button"
               onClick={() => navigate('/forgot-password')}
-              className="w-full py-3 bg-[#C6FF3D] hover:bg-[#B5F028] text-[#0B0B0D] font-black text-xs uppercase tracking-wider rounded-xl shadow-glow-lime transition-all active:scale-[0.99] flex items-center justify-center gap-2"
+              className="w-full py-3 bg-[#B7F52A] hover:bg-[#A6E619] text-[#090909] font-black text-xs uppercase tracking-wider rounded-xl shadow-glow-lime transition-all active:scale-[0.99] flex items-center justify-center gap-2"
             >
               <RotateCcw className="w-4 h-4" />
               <span>Request New Recovery Link</span>
@@ -188,7 +188,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ navigate }
               <button
                 type="button"
                 onClick={() => navigate('/login')}
-                className="text-xs text-[#A1A1AA] hover:text-white transition-colors"
+                className="text-xs text-[#B8B8B8] hover:text-white transition-colors"
               >
                 Back to Sign In
               </button>
@@ -199,13 +199,13 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ navigate }
         {/* Password Reset Success State */}
         {resetSuccess && (
           <div className="space-y-5 text-center">
-            <div className="w-14 h-14 rounded-2xl bg-[#C6FF3D]/10 border border-[#C6FF3D]/30 text-[#C6FF3D] mx-auto flex items-center justify-center">
+            <div className="w-14 h-14 rounded-2xl bg-[#B7F52A]/10 border border-[#B7F52A]/30 text-[#B7F52A] mx-auto flex items-center justify-center">
               <CheckCircle2 className="w-7 h-7" />
             </div>
 
             <div className="space-y-2">
               <h3 className="text-base font-bold text-white">Password Reset Complete</h3>
-              <p className="text-xs text-[#A1A1AA] leading-relaxed">
+              <p className="text-xs text-[#B8B8B8] leading-relaxed">
                 Your password has been securely updated. All existing sessions across other devices have been invalidated.
               </p>
             </div>
@@ -213,7 +213,7 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ navigate }
             <button
               type="button"
               onClick={() => navigate('/login')}
-              className="w-full py-3.5 bg-[#C6FF3D] hover:bg-[#B5F028] text-[#0B0B0D] font-black text-xs uppercase tracking-wider rounded-xl shadow-glow-lime transition-all active:scale-[0.99] flex items-center justify-center gap-2"
+              className="w-full py-3.5 bg-[#B7F52A] hover:bg-[#A6E619] text-[#090909] font-black text-xs uppercase tracking-wider rounded-xl shadow-glow-lime transition-all active:scale-[0.99] flex items-center justify-center gap-2"
             >
               <span>Sign In with New Password</span>
               <ArrowRight className="w-4 h-4" />
@@ -232,24 +232,24 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ navigate }
             )}
 
             <div>
-              <label className="block text-xs font-bold text-[#A1A1AA] uppercase mb-1.5">
+              <label className="block text-xs font-bold text-[#B8B8B8] uppercase mb-1.5">
                 New Password *
               </label>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-3 w-4 h-4 text-[#A1A1AA]" />
+                <Lock className="absolute left-3.5 top-3 w-4 h-4 text-[#B8B8B8]" />
                 <input
                   type={showNewPassword ? 'text' : 'password'}
                   autoComplete="new-password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="At least 12 characters"
-                  className="w-full pl-10 pr-10 py-3 rounded-xl border border-[#303034] text-sm font-medium focus:outline-none focus:border-[#C6FF3D] bg-[#202023] text-white placeholder-[#71717A]"
+                  className="w-full pl-10 pr-10 py-3 rounded-xl border border-[#2A2A2A] text-sm font-medium focus:outline-none focus:border-[#B7F52A] bg-[#1C1C1C] text-white placeholder-[#71717A]"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowNewPassword(!showNewPassword)}
-                  className="absolute right-3.5 top-3 text-[#A1A1AA] hover:text-white"
+                  className="absolute right-3.5 top-3 text-[#B8B8B8] hover:text-white"
                   aria-label={showNewPassword ? 'Hide password' : 'Show password'}
                 >
                   {showNewPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -258,24 +258,24 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ navigate }
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#A1A1AA] uppercase mb-1.5">
+              <label className="block text-xs font-bold text-[#B8B8B8] uppercase mb-1.5">
                 Confirm New Password *
               </label>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-3 w-4 h-4 text-[#A1A1AA]" />
+                <Lock className="absolute left-3.5 top-3 w-4 h-4 text-[#B8B8B8]" />
                 <input
                   type={showConfirmPassword ? 'text' : 'password'}
                   autoComplete="new-password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Re-enter your new password"
-                  className="w-full pl-10 pr-10 py-3 rounded-xl border border-[#303034] text-sm font-medium focus:outline-none focus:border-[#C6FF3D] bg-[#202023] text-white placeholder-[#71717A]"
+                  className="w-full pl-10 pr-10 py-3 rounded-xl border border-[#2A2A2A] text-sm font-medium focus:outline-none focus:border-[#B7F52A] bg-[#1C1C1C] text-white placeholder-[#71717A]"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                  className="absolute right-3.5 top-3 text-[#A1A1AA] hover:text-white"
+                  className="absolute right-3.5 top-3 text-[#B8B8B8] hover:text-white"
                   aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
                 >
                   {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -284,24 +284,24 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ navigate }
             </div>
 
             {/* Password Policy Indicators */}
-            <div className="p-3 bg-[#202023] rounded-xl border border-[#303034] space-y-1.5 text-[11px]">
+            <div className="p-3 bg-[#1C1C1C] rounded-xl border border-[#2A2A2A] space-y-1.5 text-[11px]">
               <div className="flex items-center gap-2">
                 <div className={`w-3.5 h-3.5 rounded-full flex items-center justify-center text-[9px] ${
-                  isMinLength ? 'bg-[#C6FF3D] text-[#0B0B0D] font-black' : 'bg-[#303034] text-[#A1A1AA]'
+                  isMinLength ? 'bg-[#B7F52A] text-[#090909] font-black' : 'bg-[#2A2A2A] text-[#B8B8B8]'
                 }`}>
                   {isMinLength ? '✓' : '•'}
                 </div>
-                <span className={isMinLength ? 'text-[#C6FF3D] font-semibold' : 'text-[#A1A1AA]'}>
+                <span className={isMinLength ? 'text-[#B7F52A] font-semibold' : 'text-[#B8B8B8]'}>
                   Minimum 12 characters ({newPassword.length}/12)
                 </span>
               </div>
               <div className="flex items-center gap-2">
                 <div className={`w-3.5 h-3.5 rounded-full flex items-center justify-center text-[9px] ${
-                  isMatching ? 'bg-[#C6FF3D] text-[#0B0B0D] font-black' : 'bg-[#303034] text-[#A1A1AA]'
+                  isMatching ? 'bg-[#B7F52A] text-[#090909] font-black' : 'bg-[#2A2A2A] text-[#B8B8B8]'
                 }`}>
                   {isMatching ? '✓' : '•'}
                 </div>
-                <span className={isMatching ? 'text-[#C6FF3D] font-semibold' : 'text-[#A1A1AA]'}>
+                <span className={isMatching ? 'text-[#B7F52A] font-semibold' : 'text-[#B8B8B8]'}>
                   Passwords match
                 </span>
               </div>
@@ -310,14 +310,14 @@ export const ResetPasswordPage: React.FC<ResetPasswordPageProps> = ({ navigate }
             <button
               type="submit"
               disabled={!canSubmit}
-              className="w-full py-3.5 bg-[#C6FF3D] hover:bg-[#B5F028] text-[#0B0B0D] font-black text-sm rounded-xl shadow-glow-lime transition-all active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+              className="w-full py-3.5 bg-[#B7F52A] hover:bg-[#A6E619] text-[#090909] font-black text-sm rounded-xl shadow-glow-lime transition-all active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
             >
               {isSubmitting ? (
                 <span>Resetting Password...</span>
               ) : (
                 <>
                   <span>Set New Password</span>
-                  <ShieldCheck className="w-4 h-4 text-[#0B0B0D]" />
+                  <ShieldCheck className="w-4 h-4 text-[#090909]" />
                 </>
               )}
             </button>

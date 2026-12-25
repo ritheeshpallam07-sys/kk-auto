@@ -55,21 +55,21 @@ export const VerifyEmailPage: React.FC<VerifyEmailPageProps> = ({ navigate }) =>
   };
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center bg-[#0B0B0D] px-4 py-8 sm:py-16 text-white safe-top safe-bottom">
-      <div className="w-full max-w-md rounded-3xl bg-[#171719] p-6 sm:p-10 shadow-card border border-[#303034]">
+    <div className="min-h-[85vh] flex items-center justify-center bg-[#090909] px-4 py-8 sm:py-16 text-white safe-top safe-bottom">
+      <div className="w-full max-w-md rounded-3xl bg-[#151515] p-6 sm:p-10 shadow-card border border-[#2A2A2A]">
         <div className="text-center mb-6">
           <div className="flex justify-center mb-4">
             <Logo size="md" />
           </div>
 
-          <div className="w-14 h-14 mx-auto rounded-2xl bg-[#202023] border border-[#303034] text-[#C6FF3D] flex items-center justify-center mb-3">
+          <div className="w-14 h-14 mx-auto rounded-2xl bg-[#1C1C1C] border border-[#2A2A2A] text-[#B7F52A] flex items-center justify-center mb-3">
             <Mail className="w-7 h-7" />
           </div>
 
           <h2 className="text-2xl font-black text-white tracking-tight">
             Verify Your Email
           </h2>
-          <p className="text-xs text-[#A1A1AA] mt-1.5 leading-relaxed">
+          <p className="text-xs text-[#B8B8B8] mt-1.5 leading-relaxed">
             Enter the 6-digit verification code sent to
           </p>
           <p className="text-xs font-bold text-white mt-0.5 break-all">
@@ -93,7 +93,7 @@ export const VerifyEmailPage: React.FC<VerifyEmailPageProps> = ({ navigate }) =>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-[#A1A1AA] uppercase mb-1.5">
+            <label className="block text-xs font-bold text-[#B8B8B8] uppercase mb-1.5">
               6-Digit OTP Code
             </label>
             <input
@@ -102,7 +102,7 @@ export const VerifyEmailPage: React.FC<VerifyEmailPageProps> = ({ navigate }) =>
               value={otp}
               onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
               placeholder="123456"
-              className="w-full text-center tracking-[0.4em] text-2xl font-bold py-3.5 rounded-xl border border-[#303034] focus:outline-none focus:border-[#C6FF3D] bg-[#202023] text-white"
+              className="w-full text-center tracking-[0.4em] text-2xl font-bold py-3.5 rounded-xl border border-[#2A2A2A] focus:outline-none focus:border-[#B7F52A] bg-[#1C1C1C] text-white"
               required
             />
           </div>
@@ -110,18 +110,18 @@ export const VerifyEmailPage: React.FC<VerifyEmailPageProps> = ({ navigate }) =>
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-3.5 bg-[#C6FF3D] hover:bg-[#B5F028] text-[#0B0B0D] font-black text-xs rounded-xl shadow-glow-lime transition-all active:scale-[0.99] disabled:opacity-50"
+            className="w-full py-3.5 bg-[#B7F52A] hover:bg-[#A6E619] text-[#090909] font-black text-xs rounded-xl shadow-glow-lime transition-all active:scale-[0.99] disabled:opacity-50"
           >
             {isSubmitting ? 'Verifying...' : 'Verify OTP & Continue'}
           </button>
         </form>
 
-        <div className="text-center pt-4 text-xs text-[#A1A1AA]">
+        <div className="text-center pt-4 text-xs text-[#B8B8B8]">
           Entered the wrong email?{' '}
           <button
             type="button"
             onClick={() => navigate('/register')}
-            className="font-bold text-[#C6FF3D] hover:underline"
+            className="font-bold text-[#B7F52A] hover:underline"
           >
             Back to registration
           </button>

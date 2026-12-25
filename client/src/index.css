@@ -135,6 +135,47 @@
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+/* Homepage subtle entrance & ambient animations */
+@keyframes c2gFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes c2gFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.c2g-fade-up {
+  animation: c2gFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.c2g-delay-1 {
+  animation-delay: 80ms;
+}
+
+.c2g-delay-2 {
+  animation-delay: 160ms;
+}
+
+.c2g-delay-3 {
+  animation-delay: 240ms;
+}
+
+.c2g-float {
+  animation: c2gFloat 6s ease-in-out infinite;
+}
+
 /* Respect user's motion preferences */
 @media (prefers-reduced-motion: reduce) {
   *,

@@ -21,36 +21,36 @@ export const KalikiriAutoBookingPage: React.FC<KalikiriAutoBookingPageProps> = (
   };
 
   return (
-    <div className="min-h-screen bg-[#0B1733] text-white py-10 sm:py-14 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#090909] text-white py-10 sm:py-14 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto space-y-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <a
             href="/"
             onClick={go('/')}
-            className="inline-flex items-center gap-2 min-h-[40px] px-3.5 py-2 rounded-xl bg-[#12254F] border border-white/15 text-xs font-bold text-[#D4DEF0] hover:text-white transition-colors"
+            className="inline-flex items-center gap-2 min-h-[40px] px-3.5 py-2 rounded-xl bg-[#151515] border border-white/15 text-xs font-bold text-[#B8B8B8] hover:text-white transition-colors"
           >
-            <ArrowLeft className="w-4 h-4 text-[#FA6F09]" />
+            <ArrowLeft className="w-4 h-4 text-[#B7F52A]" />
             <span>Back to Home</span>
           </a>
           <a
             href="/outstation-trips"
             onClick={go('/outstation-trips')}
-            className="inline-flex items-center gap-1.5 min-h-[40px] text-xs font-bold text-[#FA6F09] hover:text-[#FFB37A]"
+            className="inline-flex items-center gap-1.5 min-h-[40px] text-xs font-bold text-[#B7F52A] hover:text-[#D2FA72]"
           >
             <span>Outstation Trip Requests</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </a>
         </div>
 
-        <header className="rounded-3xl bg-gradient-to-br from-[#12254F] to-[#1A346C] border border-white/15 p-6 sm:p-10 space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FA6F09]/15 border border-[#FA6F09]/40 text-[#FFB37A] text-xs font-bold">
-            <MapPin className="w-3.5 h-3.5 text-[#FA6F09]" />
+        <header className="rounded-3xl bg-gradient-to-br from-[#151515] to-[#1B1B1B] border border-white/15 p-6 sm:p-10 space-y-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#B7F52A]/15 border border-[#B7F52A]/40 text-[#D2FA72] text-xs font-bold">
+            <MapPin className="w-3.5 h-3.5 text-[#B7F52A]" />
             <span>Kalikiri, Annamayya District, Andhra Pradesh</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
             Kalikiri Auto-Rickshaw Booking
           </h1>
-          <p className="text-sm sm:text-base text-[#D4DEF0] leading-relaxed">
+          <p className="text-sm sm:text-base text-[#B8B8B8] leading-relaxed">
             Book point-to-point auto-rickshaw rides within Kalikiri and its authorized local route
             zones. Fares are displayed upfront based on rates approved by the local drivers’
             committee before you confirm a request.
@@ -59,7 +59,7 @@ export const KalikiriAutoBookingPage: React.FC<KalikiriAutoBookingPageProps> = (
             <a
               href="/book"
               onClick={go('/book')}
-              className="inline-flex items-center gap-2 px-6 py-3 min-h-[44px] rounded-xl bg-[#FA6F09] hover:bg-[#E06004] text-white font-bold text-sm transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 min-h-[44px] rounded-xl bg-[#B7F52A] hover:bg-[#A6E619] text-[#090909] font-bold text-sm transition-colors"
             >
               <Car className="w-4 h-4" />
               <span>Book an Auto</span>
@@ -75,26 +75,26 @@ export const KalikiriAutoBookingPage: React.FC<KalikiriAutoBookingPageProps> = (
         </header>
 
         <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <div className="rounded-2xl bg-[#12254F] border border-white/15 p-5 space-y-2.5">
-            <IndianRupee className="w-5 h-5 text-[#FA6F09]" />
+          <div className="rounded-2xl bg-[#151515] border border-white/15 p-5 space-y-2.5">
+            <IndianRupee className="w-5 h-5 text-[#B7F52A]" />
             <h2 className="text-base font-bold text-white">Fixed Committee Fares</h2>
-            <p className="text-xs sm:text-sm text-[#D4DEF0] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#B8B8B8] leading-relaxed">
               Upfront zone-to-zone pricing follows tariffs established with the local drivers’
               committee, without surge multipliers or hidden night-time platform markups.
             </p>
           </div>
-          <div className="rounded-2xl bg-[#12254F] border border-white/15 p-5 space-y-2.5">
-            <XCircle className="w-5 h-5 text-[#FA6F09]" />
+          <div className="rounded-2xl bg-[#151515] border border-white/15 p-5 space-y-2.5">
+            <XCircle className="w-5 h-5 text-[#B7F52A]" />
             <h2 className="text-base font-bold text-white">Pre-Assignment Cancellation</h2>
-            <p className="text-xs sm:text-sm text-[#D4DEF0] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#B8B8B8] leading-relaxed">
               Riders may cancel a request free of charge while the booking remains in the searching
               state before a driver is assigned.
             </p>
           </div>
-          <div className="rounded-2xl bg-[#12254F] border border-white/15 p-5 space-y-2.5">
-            <CreditCard className="w-5 h-5 text-[#FA6F09]" />
+          <div className="rounded-2xl bg-[#151515] border border-white/15 p-5 space-y-2.5">
+            <CreditCard className="w-5 h-5 text-[#B7F52A]" />
             <h2 className="text-base font-bold text-white">Daily Ride Payments</h2>
-            <p className="text-xs sm:text-sm text-[#D4DEF0] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[#B8B8B8] leading-relaxed">
               Pay the assigned driver directly using Cash or UPI after your ride. The driver
               confirms payment received in the driver app. Any Google Pay launcher shown opens the
               app without a pre-filled payment.
@@ -102,9 +102,9 @@ export const KalikiriAutoBookingPage: React.FC<KalikiriAutoBookingPageProps> = (
           </div>
         </section>
 
-        <section className="rounded-3xl bg-[#12254F] border border-white/15 p-6 sm:p-8 space-y-5">
+        <section className="rounded-3xl bg-[#151515] border border-white/15 p-6 sm:p-8 space-y-5">
           <h2 className="text-xl sm:text-2xl font-bold text-white">How Local Booking Works</h2>
-          <ol className="space-y-3 text-sm text-[#D4DEF0]">
+          <ol className="space-y-3 text-sm text-[#B8B8B8]">
             {[
               'Sign in to your Clik2Go customer account or register a new account.',
               'Open Book Auto and select pickup and destination locations inside the Kalikiri service perimeter.',
@@ -113,7 +113,7 @@ export const KalikiriAutoBookingPage: React.FC<KalikiriAutoBookingPageProps> = (
               'Once assigned, track ride stages in your booking status screen, pay the driver directly via Cash or UPI, and wait for the driver to confirm receipt.',
             ].map((step, i) => (
               <li key={i} className="flex items-start gap-3">
-                <span className="mt-0.5 inline-flex w-6 h-6 rounded-md bg-[#FA6F09] text-white text-xs font-black items-center justify-center flex-shrink-0">
+                <span className="mt-0.5 inline-flex w-6 h-6 rounded-md bg-[#B7F52A] text-[#090909] text-xs font-black items-center justify-center flex-shrink-0">
                   {i + 1}
                 </span>
                 <span className="leading-relaxed">{step}</span>
@@ -122,10 +122,10 @@ export const KalikiriAutoBookingPage: React.FC<KalikiriAutoBookingPageProps> = (
           </ol>
         </section>
 
-        <section className="rounded-3xl bg-[#12254F] border border-white/15 p-6 sm:p-8 space-y-4">
+        <section className="rounded-3xl bg-[#151515] border border-white/15 p-6 sm:p-8 space-y-4">
           <h2 className="text-xl font-bold text-white">Service Area Note</h2>
-          <p className="text-sm text-[#D4DEF0] leading-relaxed flex items-start gap-2.5">
-            <CheckCircle2 className="w-5 h-5 text-[#FA6F09] flex-shrink-0 mt-0.5" />
+          <p className="text-sm text-[#B8B8B8] leading-relaxed flex items-start gap-2.5">
+            <CheckCircle2 className="w-5 h-5 text-[#B7F52A] flex-shrink-0 mt-0.5" />
             <span>
               Local auto-rickshaw bookings are valid only for pickups and destinations within the
               authorized route zones of Kalikiri, Annamayya District, Andhra Pradesh. For travel
@@ -133,19 +133,19 @@ export const KalikiriAutoBookingPage: React.FC<KalikiriAutoBookingPageProps> = (
               <a
                 href="/outstation-trips"
                 onClick={go('/outstation-trips')}
-                className="text-[#FA6F09] font-semibold hover:underline"
+                className="text-[#B7F52A] font-semibold hover:underline"
               >
                 outstation car trip request
               </a>
               .
             </span>
           </p>
-          <p className="text-xs text-[#B8C7E2]">
+          <p className="text-xs text-[#B8B8B8]">
             Need help? Read our{' '}
             <a
               href="/terms"
               onClick={go('/terms')}
-              className="text-[#FA6F09] hover:underline font-semibold"
+              className="text-[#B7F52A] hover:underline font-semibold"
             >
               Terms &amp; Conditions
             </a>{' '}
@@ -153,7 +153,7 @@ export const KalikiriAutoBookingPage: React.FC<KalikiriAutoBookingPageProps> = (
             <a
               href="/support"
               onClick={go('/support')}
-              className="text-[#FA6F09] hover:underline font-semibold"
+              className="text-[#B7F52A] hover:underline font-semibold"
             >
               Help &amp; Support
             </a>

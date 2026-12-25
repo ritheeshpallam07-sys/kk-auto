@@ -61,7 +61,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
 
   const strengthScore = calculatePasswordStrength(password);
   const strengthLabels = ['Too weak', 'Weak', 'Good', 'Strong', 'Very Strong'];
-  const strengthColors = ['bg-[#303034]', 'bg-rose-500', 'bg-amber-500', 'bg-[#C6FF3D]', 'bg-[#9ECE1E]'];
+  const strengthColors = ['bg-[#2A2A2A]', 'bg-rose-500', 'bg-amber-500', 'bg-[#B7F52A]', 'bg-[#9ECE1E]'];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -137,8 +137,8 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
   };
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center py-8 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#0B0B0D] text-white safe-top safe-bottom">
-      <div className="max-w-xl w-full space-y-6 sm:space-y-7 bg-[#171719] p-6 sm:p-10 rounded-3xl shadow-card border border-[#303034]">
+    <div className="min-h-[85vh] flex items-center justify-center py-8 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#090909] text-white safe-top safe-bottom">
+      <div className="max-w-xl w-full space-y-6 sm:space-y-7 bg-[#151515] p-6 sm:p-10 rounded-3xl shadow-card border border-[#2A2A2A]">
         <div className="text-center">
           <div className="flex justify-center mb-4">
             <Logo size="md" />
@@ -146,20 +146,20 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
           <h2 className="text-2xl font-black text-white tracking-tight">
             Create your account
           </h2>
-          <p className="text-xs text-[#A1A1AA] mt-1">
+          <p className="text-xs text-[#B8B8B8] mt-1">
             Sign up to start booking or driving auto-rickshaws with Clik2Go
           </p>
         </div>
 
         {/* Role switcher tab */}
-        <div className="flex flex-col sm:flex-row rounded-2xl bg-[#202023] p-1 text-xs font-bold border border-[#303034] gap-1">
+        <div className="flex flex-col sm:flex-row rounded-2xl bg-[#1C1C1C] p-1 text-xs font-bold border border-[#2A2A2A] gap-1">
           <button
             type="button"
             onClick={() => setRole('customer')}
             className={`flex-1 py-2.5 rounded-xl transition-all ${
               role === 'customer'
-                ? 'bg-[#171719] text-[#C6FF3D] border border-[#C6FF3D]/40 shadow-xs'
-                : 'text-[#A1A1AA] hover:text-white'
+                ? 'bg-[#B7F52A] text-[#090909] font-black shadow-xs'
+                : 'text-[#B8B8B8] hover:text-white'
             }`}
           >
             👤 Customer Account
@@ -169,11 +169,10 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
             onClick={() => setRole('driver')}
             className={`flex-1 py-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5 ${
               role === 'driver'
-                ? 'bg-[#C6FF3D] text-[#0B0B0D] font-black shadow-xs'
-                : 'text-[#A1A1AA] hover:text-white'
+                ? 'bg-[#B7F52A] text-[#090909] font-black shadow-xs'
+                : 'text-[#B8B8B8] hover:text-white'
             }`}
           >
-            <Car className="w-3.5 h-3.5" />
             <span>🛺 Driver Partner Account</span>
           </button>
         </div>
@@ -187,17 +186,17 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-[#A1A1AA] uppercase mb-1.5">
+            <label className="block text-xs font-bold text-[#B8B8B8] uppercase mb-1.5">
               Full Name *
             </label>
             <div className="relative">
-              <User className="absolute left-3.5 top-3 w-4 h-4 text-[#A1A1AA]" />
+              <User className="absolute left-3.5 top-3 w-4 h-4 text-[#B8B8B8]" />
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Ramesh Babu"
-                className="w-full pl-10 pr-3.5 py-3 rounded-xl border border-[#303034] text-sm focus:outline-none focus:border-[#C6FF3D] bg-[#202023] text-white placeholder-[#71717A]"
+                className="w-full pl-10 pr-3.5 py-3 rounded-xl border border-[#2A2A2A] text-sm focus:outline-none focus:border-[#B7F52A] bg-[#1C1C1C] text-white placeholder-[#71717A]"
                 required
               />
             </div>
@@ -205,34 +204,34 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-bold text-[#A1A1AA] uppercase mb-1.5">
+              <label className="block text-xs font-bold text-[#B8B8B8] uppercase mb-1.5">
                 Mobile Number *
               </label>
               <div className="relative">
-                <Phone className="absolute left-3.5 top-3 w-4 h-4 text-[#A1A1AA]" />
+                <Phone className="absolute left-3.5 top-3 w-4 h-4 text-[#B8B8B8]" />
                 <input
                   type="tel"
                   value={mobile}
                   onChange={(e) => setMobile(e.target.value)}
                   placeholder="9876543210"
-                  className="w-full pl-10 pr-3.5 py-3 rounded-xl border border-[#303034] text-sm focus:outline-none focus:border-[#C6FF3D] bg-[#202023] text-white placeholder-[#71717A]"
+                  className="w-full pl-10 pr-3.5 py-3 rounded-xl border border-[#2A2A2A] text-sm focus:outline-none focus:border-[#B7F52A] bg-[#1C1C1C] text-white placeholder-[#71717A]"
                   required
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-[#A1A1AA] uppercase mb-1.5">
+              <label className="block text-xs font-bold text-[#B8B8B8] uppercase mb-1.5">
                 Email Address *
               </label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-3 w-4 h-4 text-[#A1A1AA]" />
+                <Mail className="absolute left-3.5 top-3 w-4 h-4 text-[#B8B8B8]" />
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@mail.com"
-                  className="w-full pl-10 pr-3.5 py-3 rounded-xl border border-[#303034] text-sm focus:outline-none focus:border-[#C6FF3D] bg-[#202023] text-white placeholder-[#71717A]"
+                  className="w-full pl-10 pr-3.5 py-3 rounded-xl border border-[#2A2A2A] text-sm focus:outline-none focus:border-[#B7F52A] bg-[#1C1C1C] text-white placeholder-[#71717A]"
                   required
                 />
               </div>
@@ -241,10 +240,10 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
 
           {/* DRIVER SPECIFIC FIELDS */}
           {role === 'driver' && (
-            <div className="p-5 bg-[#202023] rounded-3xl border border-[#303034] space-y-4">
+            <div className="p-5 bg-[#1C1C1C] rounded-3xl border border-[#2A2A2A] space-y-4">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-1.5">
                 <span className="text-xs font-black text-white uppercase flex items-center gap-1.5">
-                  <Car className="w-4 h-4 text-[#C6FF3D]" />
+                  <Car className="w-4 h-4 text-[#B7F52A]" />
                   <span>Auto Vehicle & Payout Details</span>
                 </span>
                 <span className="text-[10px] font-bold text-amber-300 bg-amber-950/40 border border-amber-800 px-2 py-0.5 rounded-md flex items-center gap-1">
@@ -255,7 +254,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[10px] font-bold text-[#A1A1AA] uppercase mb-1">
+                  <label className="block text-[10px] font-bold text-[#B8B8B8] uppercase mb-1">
                     Auto Registration Number *
                   </label>
                   <input
@@ -263,12 +262,12 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
                     value={autoNumber}
                     onChange={(e) => setAutoNumber(e.target.value)}
                     placeholder="KA-01-AK-1234"
-                    className="w-full px-3 py-2 rounded-xl border border-[#303034] text-xs bg-[#171719] text-white focus:outline-none focus:border-[#C6FF3D]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#2A2A2A] text-xs bg-[#151515] text-white focus:outline-none focus:border-[#B7F52A]"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-[10px] font-bold text-[#A1A1AA] uppercase mb-1">
+                  <label className="block text-[10px] font-bold text-[#B8B8B8] uppercase mb-1">
                     Auto Model / Make
                   </label>
                   <input
@@ -276,62 +275,62 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
                     value={autoModel}
                     onChange={(e) => setAutoModel(e.target.value)}
                     placeholder="Bajaj Compact RE"
-                    className="w-full px-3 py-2 rounded-xl border border-[#303034] text-xs bg-[#171719] text-white focus:outline-none focus:border-[#C6FF3D]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#2A2A2A] text-xs bg-[#151515] text-white focus:outline-none focus:border-[#B7F52A]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-[#A1A1AA] uppercase mb-1">
+                <label className="block text-[10px] font-bold text-[#B8B8B8] uppercase mb-1">
                   Driving License Number
                 </label>
                 <div className="relative">
-                  <FileBadge className="absolute left-3 top-2.5 w-3.5 h-3.5 text-[#A1A1AA]" />
+                  <FileBadge className="absolute left-3 top-2.5 w-3.5 h-3.5 text-[#B8B8B8]" />
                   <input
                     type="text"
                     value={licenseNumber}
                     onChange={(e) => setLicenseNumber(e.target.value)}
                     placeholder="DL-0420240012345"
-                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#303034] text-xs bg-[#171719] text-white focus:outline-none focus:border-[#C6FF3D]"
+                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#2A2A2A] text-xs bg-[#151515] text-white focus:outline-none focus:border-[#B7F52A]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[10px] font-bold text-[#A1A1AA] uppercase mb-1">
+                <label className="block text-[10px] font-bold text-[#B8B8B8] uppercase mb-1">
                   Payout UPI ID (Instant direct settlement)
                 </label>
                 <div className="relative">
-                  <CreditCard className="absolute left-3 top-2.5 w-3.5 h-3.5 text-[#A1A1AA]" />
+                  <CreditCard className="absolute left-3 top-2.5 w-3.5 h-3.5 text-[#B8B8B8]" />
                   <input
                     type="text"
                     value={payoutUpi}
                     onChange={(e) => setPayoutUpi(e.target.value)}
                     placeholder="driver@okaxis"
-                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#303034] text-xs bg-[#171719] text-white focus:outline-none focus:border-[#C6FF3D]"
+                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#2A2A2A] text-xs bg-[#151515] text-white focus:outline-none focus:border-[#B7F52A]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[10px] font-bold text-[#A1A1AA] uppercase mb-1">
+                  <label className="block text-[10px] font-bold text-[#B8B8B8] uppercase mb-1">
                     Bank Account Number (Optional)
                   </label>
                   <div className="relative">
-                    <Building2 className="absolute left-3 top-2.5 w-3.5 h-3.5 text-[#A1A1AA]" />
+                    <Building2 className="absolute left-3 top-2.5 w-3.5 h-3.5 text-[#B8B8B8]" />
                     <input
                       type="text"
                       value={payoutBankAccount}
                       onChange={(e) => setPayoutBankAccount(e.target.value)}
                       placeholder="123456789012"
-                      className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#303034] text-xs bg-[#171719] text-white focus:outline-none focus:border-[#C6FF3D]"
+                      className="w-full pl-9 pr-3 py-2 rounded-xl border border-[#2A2A2A] text-xs bg-[#151515] text-white focus:outline-none focus:border-[#B7F52A]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-[#A1A1AA] uppercase mb-1">
+                  <label className="block text-[10px] font-bold text-[#B8B8B8] uppercase mb-1">
                     Bank IFSC Code
                   </label>
                   <input
@@ -339,7 +338,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
                     value={payoutIfsc}
                     onChange={(e) => setPayoutIfsc(e.target.value)}
                     placeholder="SBIN0001234"
-                    className="w-full px-3 py-2 rounded-xl border border-[#303034] text-xs bg-[#171719] text-white uppercase focus:outline-none focus:border-[#C6FF3D]"
+                    className="w-full px-3 py-2 rounded-xl border border-[#2A2A2A] text-xs bg-[#151515] text-white uppercase focus:outline-none focus:border-[#B7F52A]"
                   />
                 </div>
               </div>
@@ -348,31 +347,31 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
 
           {/* Passwords */}
           <div>
-            <label className="block text-xs font-bold text-[#A1A1AA] uppercase mb-1.5">
+            <label className="block text-xs font-bold text-[#B8B8B8] uppercase mb-1.5">
               Password (at least 6 characters) *
             </label>
             <div className="relative">
-              <Lock className="absolute left-3.5 top-3 w-4 h-4 text-[#A1A1AA]" />
+              <Lock className="absolute left-3.5 top-3 w-4 h-4 text-[#B8B8B8]" />
               <input
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Create password"
-                className="w-full pl-10 pr-3.5 py-3 rounded-xl border border-[#303034] text-sm focus:outline-none focus:border-[#C6FF3D] bg-[#202023] text-white placeholder-[#71717A]"
+                className="w-full pl-10 pr-3.5 py-3 rounded-xl border border-[#2A2A2A] text-sm focus:outline-none focus:border-[#B7F52A] bg-[#1C1C1C] text-white placeholder-[#71717A]"
                 required
               />
             </div>
             {password && (
               <div className="mt-2 flex items-center gap-2">
-                <div className="flex-1 h-1.5 bg-[#303034] rounded-full overflow-hidden flex">
+                <div className="flex-1 h-1.5 bg-[#2A2A2A] rounded-full overflow-hidden flex">
                   {[...Array(4)].map((_, i) => (
                     <div
                       key={i}
-                      className={`h-full flex-1 ${i < strengthScore ? strengthColors[strengthScore] : 'bg-[#303034]'} ${i > 0 ? 'ml-0.5' : ''}`}
+                      className={`h-full flex-1 ${i < strengthScore ? strengthColors[strengthScore] : 'bg-[#2A2A2A]'} ${i > 0 ? 'ml-0.5' : ''}`}
                     />
                   ))}
                 </div>
-                <span className="text-[10px] font-bold text-[#A1A1AA]">
+                <span className="text-[10px] font-bold text-[#B8B8B8]">
                   {strengthLabels[strengthScore]}
                 </span>
               </div>
@@ -380,30 +379,30 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#A1A1AA] uppercase mb-1.5">
+            <label className="block text-xs font-bold text-[#B8B8B8] uppercase mb-1.5">
               Confirm Password *
             </label>
             <div className="relative">
-              <Lock className="absolute left-3.5 top-3 w-4 h-4 text-[#A1A1AA]" />
+              <Lock className="absolute left-3.5 top-3 w-4 h-4 text-[#B8B8B8]" />
               <input
                 type="password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Re-type password"
-                className="w-full pl-10 pr-3.5 py-3 rounded-xl border border-[#303034] text-sm focus:outline-none focus:border-[#C6FF3D] bg-[#202023] text-white placeholder-[#71717A]"
+                className="w-full pl-10 pr-3.5 py-3 rounded-xl border border-[#2A2A2A] text-sm focus:outline-none focus:border-[#B7F52A] bg-[#1C1C1C] text-white placeholder-[#71717A]"
                 required
               />
             </div>
             {confirmPassword && password === confirmPassword && (
-              <p className="text-[11px] text-[#C6FF3D] font-semibold mt-1 flex items-center gap-1">
-                <Check className="w-3 h-3 text-[#C6FF3D]" />
+              <p className="text-[11px] text-[#B7F52A] font-semibold mt-1 flex items-center gap-1">
+                <Check className="w-3 h-3 text-[#B7F52A]" />
                 <span>Passwords match</span>
               </p>
             )}
           </div>
 
           {/* Mandatory Registration Consent Checkbox */}
-          <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#202023]/60 border border-[#303034] hover:border-[#3E3E44] transition-colors">
+          <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-[#1C1C1C]/60 border border-[#2A2A2A] hover:border-[#3E3E44] transition-colors">
             <input
               type="checkbox"
               id="registration-terms"
@@ -412,11 +411,11 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
                 setAgreeTerms(e.target.checked);
                 if (error) setError(null);
               }}
-              className="w-4 h-4 mt-0.5 rounded text-[#C6FF3D] bg-[#0B0B0D] border-[#303034] focus:ring-[#C6FF3D] focus:ring-offset-0 cursor-pointer flex-shrink-0"
+              className="w-4 h-4 mt-0.5 rounded text-[#B7F52A] bg-[#090909] border-[#2A2A2A] focus:ring-[#B7F52A] focus:ring-offset-0 cursor-pointer flex-shrink-0"
               required
               aria-required="true"
             />
-            <label htmlFor="registration-terms" className="text-xs text-[#A1A1AA] leading-relaxed cursor-pointer select-none">
+            <label htmlFor="registration-terms" className="text-xs text-[#B8B8B8] leading-relaxed cursor-pointer select-none">
               By creating an account, I agree to the{' '}
               <button
                 type="button"
@@ -425,7 +424,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
                   e.stopPropagation();
                   navigate('/terms');
                 }}
-                className="font-bold text-white hover:text-[#C6FF3D] underline underline-offset-2 transition-colors focus:outline-none focus:ring-1 focus:ring-[#C6FF3D] rounded px-0.5"
+                className="font-bold text-white hover:text-[#B7F52A] underline underline-offset-2 transition-colors focus:outline-none focus:ring-1 focus:ring-[#B7F52A] rounded px-0.5"
               >
                 Terms & Conditions
               </button>{' '}
@@ -437,7 +436,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
                   e.stopPropagation();
                   navigate('/privacy');
                 }}
-                className="font-bold text-white hover:text-[#C6FF3D] underline underline-offset-2 transition-colors focus:outline-none focus:ring-1 focus:ring-[#C6FF3D] rounded px-0.5"
+                className="font-bold text-white hover:text-[#B7F52A] underline underline-offset-2 transition-colors focus:outline-none focus:ring-1 focus:ring-[#B7F52A] rounded px-0.5"
               >
                 Privacy Policy
               </button>.
@@ -447,25 +446,25 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ navigate }) => {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-4 bg-[#C6FF3D] hover:bg-[#B5F028] text-[#0B0B0D] font-black text-sm rounded-xl shadow-glow-lime transition-all active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-50"
+            className="w-full py-4 bg-[#B7F52A] hover:bg-[#A6E619] text-[#090909] font-black text-sm rounded-xl shadow-glow-lime transition-all active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-50"
           >
             {isSubmitting ? (
               <span>Creating Account...</span>
             ) : (
               <>
                 <span>{role === 'driver' ? 'Register Driver Partner' : 'Create Customer Account'}</span>
-                <ArrowRight className="w-4 h-4 text-[#0B0B0D]" />
+                <ArrowRight className="w-4 h-4 text-[#090909]" />
               </>
             )}
           </button>
         </form>
 
-        <div className="text-center pt-2 text-xs text-[#A1A1AA]">
+        <div className="text-center pt-2 text-xs text-[#B8B8B8]">
           Already have an account?{' '}
           <button
             type="button"
             onClick={() => navigate('/login')}
-            className="font-bold text-[#C6FF3D] hover:underline"
+            className="font-bold text-[#B7F52A] hover:underline"
           >
             Login here
           </button>

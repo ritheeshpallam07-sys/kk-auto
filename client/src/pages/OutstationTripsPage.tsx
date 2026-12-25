@@ -19,36 +19,36 @@ export const OutstationTripsPage: React.FC<OutstationTripsPageProps> = ({ naviga
   };
 
   return (
-    <div className="min-h-screen bg-[#0B1733] text-white py-10 sm:py-14 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#090909] text-white py-10 sm:py-14 px-4 sm:px-6 lg:px-8">
       <div className="max-w-4xl mx-auto space-y-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <a
             href="/"
             onClick={go('/')}
-            className="inline-flex items-center gap-2 min-h-[40px] px-3.5 py-2 rounded-xl bg-[#12254F] border border-white/15 text-xs font-bold text-[#D4DEF0] hover:text-white transition-colors"
+            className="inline-flex items-center gap-2 min-h-[40px] px-3.5 py-2 rounded-xl bg-[#151515] border border-white/15 text-xs font-bold text-[#B8B8B8] hover:text-white transition-colors"
           >
-            <ArrowLeft className="w-4 h-4 text-[#FA6F09]" />
+            <ArrowLeft className="w-4 h-4 text-[#B7F52A]" />
             <span>Back to Home</span>
           </a>
           <a
             href="/kalikiri-auto-booking"
             onClick={go('/kalikiri-auto-booking')}
-            className="inline-flex items-center gap-1.5 min-h-[40px] text-xs font-bold text-[#FA6F09] hover:text-[#FFB37A]"
+            className="inline-flex items-center gap-1.5 min-h-[40px] text-xs font-bold text-[#B7F52A] hover:text-[#D2FA72]"
           >
             <span>Kalikiri Auto Booking</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </a>
         </div>
 
-        <header className="rounded-3xl bg-gradient-to-br from-[#12254F] to-[#1A346C] border border-white/15 p-6 sm:p-10 space-y-4">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FA6F09]/15 border border-[#FA6F09]/40 text-[#FFB37A] text-xs font-bold">
-            <Compass className="w-3.5 h-3.5 text-[#FA6F09]" />
+        <header className="rounded-3xl bg-gradient-to-br from-[#151515] to-[#1B1B1B] border border-white/15 p-6 sm:p-10 space-y-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#B7F52A]/15 border border-[#B7F52A]/40 text-[#D2FA72] text-xs font-bold">
+            <Compass className="w-3.5 h-3.5 text-[#B7F52A]" />
             <span>Custom Quote &amp; Direct Manual Payment</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
             Outstation Car Trip Requests
           </h1>
-          <p className="text-sm sm:text-base text-[#D4DEF0] leading-relaxed">
+          <p className="text-sm sm:text-base text-[#B8B8B8] leading-relaxed">
             Planning a car trip outside the local Kalikiri auto-rickshaw zone? Submit your trip
             request on Clik2Go to receive a custom quote from the platform owner. All outstation
             confirmations and quotes are handled individually before you commit.
@@ -57,7 +57,7 @@ export const OutstationTripsPage: React.FC<OutstationTripsPageProps> = ({ naviga
             <a
               href="/dashboard?tab=trips"
               onClick={go('/dashboard?tab=trips')}
-              className="inline-flex items-center gap-2 px-6 py-3 min-h-[44px] rounded-xl bg-[#FA6F09] hover:bg-[#E06004] text-white font-bold text-sm transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 min-h-[44px] rounded-xl bg-[#B7F52A] hover:bg-[#A6E619] text-[#090909] font-bold text-sm transition-colors"
             >
               <span>Request a Trip</span>
               <ArrowRight className="w-4 h-4" />
@@ -72,11 +72,11 @@ export const OutstationTripsPage: React.FC<OutstationTripsPageProps> = ({ naviga
           </div>
         </header>
 
-        <section className="rounded-3xl bg-[#12254F] border border-white/15 p-6 sm:p-8 space-y-5">
+        <section className="rounded-3xl bg-[#151515] border border-white/15 p-6 sm:p-8 space-y-5">
           <h2 className="text-xl sm:text-2xl font-bold text-white">
             Step-by-Step Outstation Booking Process
           </h2>
-          <ol className="space-y-4 text-sm text-[#D4DEF0]">
+          <ol className="space-y-4 text-sm text-[#B8B8B8]">
             {[
               {
                 title: 'Submit Your Trip Request',
@@ -104,12 +104,12 @@ export const OutstationTripsPage: React.FC<OutstationTripsPageProps> = ({ naviga
               },
             ].map((item, idx) => (
               <li key={item.title} className="flex items-start gap-3">
-                <span className="mt-0.5 inline-flex w-7 h-7 rounded-lg bg-[#FA6F09] text-white text-xs font-black items-center justify-center flex-shrink-0">
+                <span className="mt-0.5 inline-flex w-7 h-7 rounded-lg bg-[#B7F52A] text-[#090909] text-xs font-black items-center justify-center flex-shrink-0">
                   {idx + 1}
                 </span>
                 <div>
                   <h3 className="font-bold text-white">{item.title}</h3>
-                  <p className="text-xs sm:text-sm text-[#D4DEF0] leading-relaxed mt-0.5">
+                  <p className="text-xs sm:text-sm text-[#B8B8B8] leading-relaxed mt-0.5">
                     {item.text}
                   </p>
                 </div>
@@ -118,23 +118,23 @@ export const OutstationTripsPage: React.FC<OutstationTripsPageProps> = ({ naviga
           </ol>
         </section>
 
-        <section className="rounded-3xl bg-[#12254F] border border-white/15 p-6 sm:p-8 space-y-4">
-          <div className="flex items-center gap-2 text-[#FA6F09]">
+        <section className="rounded-3xl bg-[#151515] border border-white/15 p-6 sm:p-8 space-y-4">
+          <div className="flex items-center gap-2 text-[#B7F52A]">
             <CreditCard className="w-5 h-5" />
             <h2 className="text-xl font-bold text-white">How Payment Differs from Daily Rides</h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
-            <div className="rounded-2xl bg-[#0B1733] border border-white/10 p-4 space-y-1.5">
+            <div className="rounded-2xl bg-[#090909] border border-white/10 p-4 space-y-1.5">
               <h3 className="font-bold text-white">Outstation Car Trips</h3>
-              <p className="text-[#D4DEF0] leading-relaxed">
+              <p className="text-[#B8B8B8] leading-relaxed">
                 Uses <strong className="text-white">direct manual payment to the owner</strong>{' '}
                 outside the app after quote acceptance. Status changes to PAID when verified and
                 marked by the owner.
               </p>
             </div>
-            <div className="rounded-2xl bg-[#0B1733] border border-white/10 p-4 space-y-1.5">
+            <div className="rounded-2xl bg-[#090909] border border-white/10 p-4 space-y-1.5">
               <h3 className="font-bold text-white">Daily Auto Rides</h3>
-              <p className="text-[#D4DEF0] leading-relaxed">
+              <p className="text-[#B8B8B8] leading-relaxed">
                 Paid directly to the{' '}
                 <strong className="text-white">assigned driver using Cash or UPI</strong>. The
                 driver confirms payment received in the driver app. (Any Google Pay launcher opens
@@ -142,8 +142,8 @@ export const OutstationTripsPage: React.FC<OutstationTripsPageProps> = ({ naviga
               </p>
             </div>
           </div>
-          <div className="flex items-start gap-2.5 text-xs text-[#B8C7E2] pt-2">
-            <Info className="w-4 h-4 text-[#FA6F09] flex-shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2.5 text-xs text-[#B8B8B8] pt-2">
+            <Info className="w-4 h-4 text-[#B7F52A] flex-shrink-0 mt-0.5" />
             <span>
               Trip availability, destination confirmation, and pricing are finalized on a
               per-request basis after owner review. No routes or fixed intercity fares are
@@ -152,15 +152,15 @@ export const OutstationTripsPage: React.FC<OutstationTripsPageProps> = ({ naviga
           </div>
         </section>
 
-        <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#12254F] border border-white/15 p-5 text-xs sm:text-sm text-[#D4DEF0]">
+        <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#151515] border border-white/15 p-5 text-xs sm:text-sm text-[#B8B8B8]">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[#FA6F09]" />
+            <CheckCircle2 className="w-4 h-4 text-[#B7F52A]" />
             <span>Already submitted a request? Check its status under My Outstation Trips.</span>
           </div>
           <a
             href="/my-outstation-trips"
             onClick={go('/my-outstation-trips')}
-            className="font-bold text-[#FA6F09] hover:underline"
+            className="font-bold text-[#B7F52A] hover:underline"
           >
             View My Outstation Trips →
           </a>

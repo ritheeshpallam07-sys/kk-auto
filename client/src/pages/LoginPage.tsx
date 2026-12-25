@@ -89,16 +89,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate }) => {
 
   if (isLoading && !isSubmitting && !showFormDuringCheck) {
     return (
-      <div className="min-h-[85vh] flex flex-col items-center justify-center gap-3 bg-[#0B0B0D] text-white safe-top safe-bottom">
-        <Loader2 className="w-8 h-8 animate-spin text-[#C6FF3D]" />
-        <p className="text-sm font-medium text-[#A1A1AA]">Verifying session...</p>
+      <div className="min-h-[85vh] flex flex-col items-center justify-center gap-3 bg-[#090909] text-white safe-top safe-bottom">
+        <Loader2 className="w-8 h-8 animate-spin text-[#B7F52A]" />
+        <p className="text-sm font-medium text-[#B8B8B8]">Verifying session...</p>
       </div>
     );
   }
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center py-8 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#0B0B0D] text-white safe-top safe-bottom">
-      <div className="max-w-md w-full space-y-6 sm:space-y-7 bg-[#171719] p-6 sm:p-10 rounded-3xl shadow-card border border-[#303034]">
+    <div className="min-h-[85vh] flex items-center justify-center py-8 sm:py-16 px-4 sm:px-6 lg:px-8 bg-[#090909] text-white safe-top safe-bottom">
+      <div className="max-w-md w-full space-y-6 sm:space-y-7 bg-[#151515] p-6 sm:p-10 rounded-3xl shadow-card border border-[#2A2A2A]">
         <div className="text-center">
           <div className="flex justify-center mb-4">
             <Logo size="md" />
@@ -106,7 +106,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate }) => {
           <h2 className="text-2xl font-black text-white tracking-tight">
             Welcome back
           </h2>
-          <p className="text-xs text-[#A1A1AA] mt-1">
+          <p className="text-xs text-[#B8B8B8] mt-1">
             {selectedRole === 'customer'
               ? 'Log in to book auto rides and view your trip history'
               : 'Log in to driver console to accept rides and track earnings'}
@@ -114,7 +114,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate }) => {
         </div>
 
         {/* Role Selector Tabs (Customer / Driver) — No demo credentials or autofill */}
-        <div className="p-1 bg-[#202023] rounded-2xl border border-[#303034] grid grid-cols-2 gap-1">
+        <div className="p-1 bg-[#1C1C1C] rounded-2xl border border-[#2A2A2A] grid grid-cols-2 gap-1">
           <button
             type="button"
             onClick={() => {
@@ -123,8 +123,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate }) => {
             }}
             className={`py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer ${
               selectedRole === 'customer'
-                ? 'bg-[#C6FF3D] text-[#0B0B0D] shadow-glow-lime-sm'
-                : 'text-[#A1A1AA] hover:text-white hover:bg-[#26262A]'
+                ? 'bg-[#B7F52A] text-[#090909] shadow-glow-lime-sm'
+                : 'text-[#B8B8B8] hover:text-white hover:bg-[#242424]'
             }`}
           >
             <span>👤</span>
@@ -138,8 +138,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate }) => {
             }}
             className={`py-2.5 px-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer ${
               selectedRole === 'driver'
-                ? 'bg-[#C6FF3D] text-[#0B0B0D] shadow-glow-lime-sm'
-                : 'text-[#A1A1AA] hover:text-white hover:bg-[#26262A]'
+                ? 'bg-[#B7F52A] text-[#090909] shadow-glow-lime-sm'
+                : 'text-[#B8B8B8] hover:text-white hover:bg-[#242424]'
             }`}
           >
             <span>🛺</span>
@@ -163,17 +163,17 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate }) => {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-[#A1A1AA] uppercase mb-1.5">
+            <label className="block text-xs font-bold text-[#B8B8B8] uppercase mb-1.5">
               {selectedRole === 'customer' ? 'Customer Email or Mobile *' : 'Driver Email or Mobile *'}
             </label>
             <div className="relative">
-              <User className="absolute left-3.5 top-3 w-4 h-4 text-[#A1A1AA]" />
+              <User className="absolute left-3.5 top-3 w-4 h-4 text-[#B8B8B8]" />
               <input
                 type="text"
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
                 placeholder={selectedRole === 'customer' ? 'name@email.com or 9876543210' : 'driver@email.com or 9876543210'}
-                className="w-full pl-10 pr-3.5 py-3 rounded-xl border border-[#303034] text-sm font-medium focus:outline-none focus:border-[#C6FF3D] bg-[#202023] text-white placeholder-[#71717A]"
+                className="w-full pl-10 pr-3.5 py-3 rounded-xl border border-[#2A2A2A] text-sm font-medium focus:outline-none focus:border-[#B7F52A] bg-[#1C1C1C] text-white placeholder-[#71717A]"
                 required
               />
             </div>
@@ -181,32 +181,32 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate }) => {
 
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-bold text-[#A1A1AA] uppercase">
+              <label className="block text-xs font-bold text-[#B8B8B8] uppercase">
                 Password *
               </label>
               <button
                 type="button"
                 onClick={() => navigate('/forgot-password')}
-                className="text-xs font-semibold text-[#C6FF3D] hover:underline"
+                className="text-xs font-semibold text-[#B7F52A] hover:underline"
               >
                 Forgot Password?
               </button>
             </div>
             <div className="relative">
-              <Lock className="absolute left-3.5 top-3 w-4 h-4 text-[#A1A1AA]" />
+              <Lock className="absolute left-3.5 top-3 w-4 h-4 text-[#B8B8B8]" />
               <input
                 type={showPassword ? 'text' : 'password'}
                 autoComplete="current-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Enter password"
-                className="w-full pl-10 pr-10 py-3 rounded-xl border border-[#303034] text-sm font-medium focus:outline-none focus:border-[#C6FF3D] bg-[#202023] text-white placeholder-[#71717A]"
+                className="w-full pl-10 pr-10 py-3 rounded-xl border border-[#2A2A2A] text-sm font-medium focus:outline-none focus:border-[#B7F52A] bg-[#1C1C1C] text-white placeholder-[#71717A]"
                 required
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-3 text-[#A1A1AA] hover:text-white"
+                className="absolute right-3.5 top-3 text-[#B8B8B8] hover:text-white"
               >
                 {showPassword ? (
                   <EyeOff className="w-4 h-4" />
@@ -220,25 +220,25 @@ export const LoginPage: React.FC<LoginPageProps> = ({ navigate }) => {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full py-3.5 bg-[#C6FF3D] hover:bg-[#B5F028] text-[#0B0B0D] font-black text-sm rounded-xl shadow-glow-lime transition-all active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+            className="w-full py-3.5 bg-[#B7F52A] hover:bg-[#A6E619] text-[#090909] font-black text-sm rounded-xl shadow-glow-lime transition-all active:scale-[0.99] flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
           >
             {isSubmitting ? (
               <span>Logging in...</span>
             ) : (
               <>
                 <span>{selectedRole === 'customer' ? 'Login as Customer' : 'Login as Driver'}</span>
-                <ArrowRight className="w-4 h-4 text-[#0B0B0D]" />
+                <ArrowRight className="w-4 h-4 text-[#090909]" />
               </>
             )}
           </button>
         </form>
 
-        <div className="text-center pt-2 text-xs text-[#A1A1AA]">
+        <div className="text-center pt-2 text-xs text-[#B8B8B8]">
           Don't have an account yet?{' '}
           <button
             type="button"
             onClick={() => navigate(`/register?role=${selectedRole}`)}
-            className="font-bold text-[#C6FF3D] hover:underline cursor-pointer"
+            className="font-bold text-[#B7F52A] hover:underline cursor-pointer"
           >
             {selectedRole === 'driver' ? 'Register as Driver' : 'Create Customer Account'}
           </button>
