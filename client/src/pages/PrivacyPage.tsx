@@ -272,7 +272,7 @@ export const PrivacyPage: React.FC<PrivacyPageProps> = ({ navigate }) => {
                 <strong className="text-white">Safety Preconditions:</strong> Account deletion requests cannot be submitted while you have an active ride in progress. Active bookings must be completed or cancelled first.
               </li>
               <li>
-                <strong className="text-white">Consequences of Deletion:</strong> Once processed by administration, your account access is permanently closed and you will not be able to log in or book rides. Driver partners are immediately taken offline and removed from dispatch queues. Non-personal financial and tax audit records are archived as required by law.
+                <strong className="text-white">Consequences of Account Deactivation:</strong> Once processed by administration, your account is deactivated and you will not be able to log in or book rides. Driver partners are immediately taken offline and removed from dispatch queues. Eligible <strong className="text-white">DEACTIVATED</strong> customer and driver accounts can later be reactivated by an administrator while preserving existing records and history; permanently deleted accounts cannot be restored. Financial, booking, and tax audit records are retained as required by law.
               </li>
               <li>
                 <strong className="text-white">Assistance:</strong> For any inquiries or expedited assistance regarding account deletion, you may also email <a href="mailto:supportclik2go@gmail.com" className="text-[#B7F52A] underline">supportclik2go@gmail.com</a>.
