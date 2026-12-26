@@ -25,11 +25,11 @@ export default defineConfig({
         navigateFallback: 'index.html',
         navigateFallbackDenylist: [
           /^\/api\//,
-          /^\/robots\.txt$/,
-          /^\/sitemap.*\.xml$/,
+          /^\/robots\.txt(?:[/?]|$)/,
+          /^\/sitemap.*\.xml(?:[/?]|$)/,
           /^\/\.well-known\//,
-          /^\/llms\.txt$/,
-          /^\/manifest\.webmanifest$/
+          /^\/llms\.txt(?:[/?]|$)/,
+          /^\/manifest\.webmanifest(?:[/?]|$)/
         ]
       },
       manifest: {
