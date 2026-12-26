@@ -257,9 +257,23 @@ export interface DriverProfile {
 
 export interface DriverAdminDetail extends DriverProfile {
   registered_at: string;
+  account_status?: 'ACTIVE' | 'DEACTIVATED' | 'DELETED';
+  deletion_requested_at?: string | null;
   total_trips: number;
   total_earnings: number;
   pending_payout: number;
+}
+
+export interface CustomerAdminDetail {
+  id: number;
+  name: string;
+  email: string;
+  mobile: string;
+  created_at: string;
+  status: 'ACTIVE' | 'DEACTIVATED' | 'DELETED';
+  deletion_requested_at?: string | null;
+  ride_count: number;
+  total_spent: number;
 }
 
 export interface SupportConfig {
@@ -721,7 +735,31 @@ savePushSubscription: (subscription: {
       method: 'PATCH',
       body: JSON.stringify({ status })
     }),
-    getCustomers: () => request<any[]>('/admin/customers'),
+    getCustomers: () => request<CustomerAdminDetail[]>('/admin/customers'),
+    deactivateUser: (userId: number) =>
+      request<{
+        id: number;
+        name: string;
+        email: string;
+        mobile: string;
+        role: 'customer' | 'driver';
+        status: 'DEACTIVATED';
+        driverApprovalStatus?: string | null;
+      }>(`/admin/users/${userId}/deactivate`, {
+        method: 'PATCH'
+      }),
+    reactivateUser: (userId: number) =>
+      request<{
+        id: number;
+        name: string;
+        email: string;
+        mobile: string;
+        role: 'customer' | 'driver';
+        status: 'ACTIVE';
+        driverApprovalStatus?: string | null;
+      }>(`/admin/users/${userId}/reactivate`, {
+        method: 'PATCH'
+      }),
     getFareRoutes: () => request<FareRoute[]>('/admin/fare-config'),
     updateFareRoute: (id: number, fare: number) => request<FareRoute>('/admin/fare-config', {
       method: 'PATCH',
@@ -762,6 +800,7 @@ savePushSubscription: (subscription: {
         user_mobile: string;
         reason?: string | null;
         status: 'PENDING' | 'PROCESSED' | 'REJECTED';
+        user_account_status?: 'ACTIVE' | 'DEACTIVATED' | 'DELETED';
         requested_at: string;
         processed_at?: string | null;
         admin_notes?: string | null;

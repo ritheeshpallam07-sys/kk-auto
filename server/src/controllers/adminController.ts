@@ -168,6 +168,8 @@ export class AdminController {
     try {
       const drivers = await query(
         `SELECT d.*, u.name, u.email, u.mobile, u.created_at as registered_at,
+                COALESCE(u.status, 'ACTIVE') as account_status,
+                u.deletion_requested_at,
                 COUNT(b.id) as total_trips,
                 COALESCE(SUM(CASE WHEN p.payment_status = 'COMPLETED' THEN p.driver_amount ELSE 0 END), 0) as total_earnings,
                 COALESCE(SUM(CASE WHEN p.payment_status = 'COMPLETED' AND p.settlement_status = 'PENDING' THEN p.driver_amount ELSE 0 END), 0) as pending_payout
@@ -175,7 +177,7 @@ export class AdminController {
          JOIN users u ON d.user_id = u.id
          LEFT JOIN bookings b ON d.id = b.driver_id AND b.status = 'Ride Completed'
          LEFT JOIN payments p ON b.id = p.booking_id
-         GROUP BY d.id, u.name, u.email, u.mobile, u.created_at
+         GROUP BY d.id, u.name, u.email, u.mobile, u.created_at, u.status, u.deletion_requested_at
          ORDER BY d.created_at DESC`
       );
       return res.json({ success: true, data: drivers.rows });
@@ -260,12 +262,14 @@ export class AdminController {
     try {
       const customers = await query(
         `SELECT u.id, u.name, u.email, u.mobile, u.created_at,
+                COALESCE(u.status, 'ACTIVE') as status,
+                u.deletion_requested_at,
                 COUNT(b.id) as ride_count,
                 COALESCE(SUM(CASE WHEN b.status = 'Ride Completed' THEN b.estimated_fare ELSE 0 END), 0) as total_spent
          FROM users u
          LEFT JOIN bookings b ON u.id = b.customer_id
          WHERE u.role = 'customer'
-         GROUP BY u.id, u.name, u.email, u.mobile, u.created_at
+         GROUP BY u.id, u.name, u.email, u.mobile, u.created_at, u.status, u.deletion_requested_at
          ORDER BY u.created_at DESC`
       );
       return res.json({ success: true, data: customers.rows });
@@ -282,7 +286,8 @@ export class AdminController {
       const requests = await query(
         `SELECT r.id, r.user_id, r.user_role, r.user_email, r.user_mobile,
                 r.reason, r.status, r.requested_at, r.processed_at, r.admin_notes,
-                u.name as user_name
+                u.name as user_name,
+                COALESCE(u.status, 'ACTIVE') as user_account_status
          FROM account_deletion_requests r
          JOIN users u ON u.id = r.user_id
          ORDER BY r.requested_at DESC`
@@ -488,6 +493,274 @@ export class AdminController {
       return res.status(txResult?.status || 200).json({
         success: true,
         message: txResult?.message
+      });
+    } catch (err: any) {
+      return res.status(500).json({
+        success: false,
+        error: process.env.NODE_ENV === 'production' ? 'Internal server error.' : err.message
+      });
+    }
+  }
+
+  /**
+   * Deactivate an active customer or driver account (preserves all records & history).
+   * Strictly restricted to admin role via route middleware and refuses admin/deleted/non-active accounts.
+   */
+  public static async deactivateUser(req: Request, res: Response) {
+    try {
+      const userId = parseInt(String(req.params.id), 10);
+      if (isNaN(userId) || userId <= 0) {
+        return res.status(400).json({
+          success: false,
+          error: 'Invalid user ID.'
+        });
+      }
+
+      const txResult = await withTransaction(async (tx) => {
+        const userRes = await tx.query(
+          `SELECT id, name, email, mobile, role, COALESCE(status, 'ACTIVE') as status
+           FROM users
+           WHERE id = $1
+           FOR UPDATE`,
+          [userId]
+        );
+
+        if (userRes.rows.length === 0) {
+          return { status: 404, error: 'User account not found.' };
+        }
+
+        const targetUser = userRes.rows[0];
+        const normRole = String(targetUser.role || '').toLowerCase();
+        const currentStatus = String(targetUser.status || 'ACTIVE').toUpperCase();
+
+        if (!['customer', 'driver'].includes(normRole)) {
+          return {
+            status: 400,
+            error: 'Only customer and driver accounts can be deactivated from this action.'
+          };
+        }
+
+        if (currentStatus === 'DELETED') {
+          return {
+            status: 400,
+            error: 'Deleted accounts cannot be modified.'
+          };
+        }
+
+        if (currentStatus !== 'ACTIVE') {
+          return {
+            status: 400,
+            error: `Account is already ${currentStatus.toLowerCase()}.`
+          };
+        }
+
+        await tx.query(
+          `UPDATE users
+           SET status = 'DEACTIVATED', updated_at = CURRENT_TIMESTAMP
+           WHERE id = $1`,
+          [userId]
+        );
+
+        // Take driver offline without altering approval_status
+        let driverApprovalStatus: string | null = null;
+        if (normRole === 'driver') {
+          const driverRes = await tx.query(
+            `UPDATE drivers
+             SET availability_status = 'offline', updated_at = CURRENT_TIMESTAMP
+             WHERE user_id = $1
+             RETURNING approval_status`,
+            [userId]
+          );
+          if (driverRes.rows.length > 0) {
+            driverApprovalStatus = driverRes.rows[0].approval_status;
+          }
+        }
+
+        await AuditService.logAction(
+          {
+            adminId: req.user?.id,
+            adminEmail: req.user?.email || 'admin@clik2go.in',
+            action: 'DEACTIVATE_USER_ACCOUNT',
+            targetType: 'user',
+            targetId: userId,
+            details: {
+              userName: targetUser.name,
+              userEmail: targetUser.email,
+              userRole: normRole,
+              previousStatus: currentStatus,
+              newStatus: 'DEACTIVATED',
+              driverApprovalStatus
+            },
+            clientIp: getClientIp(req)
+          },
+          tx
+        );
+
+        return {
+          status: 200,
+          success: true,
+          message: `${normRole === 'driver' ? 'Driver' : 'Customer'} account deactivated successfully. All records and history have been preserved.`,
+          data: {
+            id: targetUser.id,
+            name: targetUser.name,
+            email: targetUser.email,
+            mobile: targetUser.mobile,
+            role: normRole,
+            status: 'DEACTIVATED',
+            driverApprovalStatus
+          }
+        };
+      });
+
+      if (txResult && txResult.error) {
+        return res.status(txResult.status || 400).json({
+          success: false,
+          error: txResult.error
+        });
+      }
+
+      return res.status(200).json({
+        success: true,
+        message: txResult.message,
+        data: txResult.data
+      });
+    } catch (err: any) {
+      return res.status(500).json({
+        success: false,
+        error: process.env.NODE_ENV === 'production' ? 'Internal server error.' : err.message
+      });
+    }
+  }
+
+  /**
+   * Reactivate a deactivated customer or driver account (restores the existing account).
+   * Strictly restricted to admin role via route middleware.
+   * Refuses deleted accounts, admin accounts, and non-deactivated statuses.
+   * Leaves driver approval_status unchanged and keeps driver availability offline until login.
+   */
+  public static async reactivateUser(req: Request, res: Response) {
+    try {
+      const userId = parseInt(String(req.params.id), 10);
+      if (isNaN(userId) || userId <= 0) {
+        return res.status(400).json({
+          success: false,
+          error: 'Invalid user ID.'
+        });
+      }
+
+      const txResult = await withTransaction(async (tx) => {
+        const userRes = await tx.query(
+          `SELECT id, name, email, mobile, role, COALESCE(status, 'ACTIVE') as status
+           FROM users
+           WHERE id = $1
+           FOR UPDATE`,
+          [userId]
+        );
+
+        if (userRes.rows.length === 0) {
+          return { status: 404, error: 'User account not found.' };
+        }
+
+        const targetUser = userRes.rows[0];
+        const normRole = String(targetUser.role || '').toLowerCase();
+        const currentStatus = String(targetUser.status || 'ACTIVE').toUpperCase();
+
+        if (!['customer', 'driver'].includes(normRole)) {
+          return {
+            status: 400,
+            error: 'Only customer and driver accounts can be reactivated from this action.'
+          };
+        }
+
+        if (currentStatus === 'DELETED') {
+          return {
+            status: 400,
+            error: 'Deleted accounts cannot be reactivated.'
+          };
+        }
+
+        if (currentStatus !== 'DEACTIVATED') {
+          return {
+            status: 400,
+            error: `Only deactivated accounts can be reactivated. Current status is ${currentStatus}.`
+          };
+        }
+
+        await tx.query(
+          `UPDATE users
+           SET status = 'ACTIVE',
+               deletion_requested_at = NULL,
+               updated_at = CURRENT_TIMESTAMP
+           WHERE id = $1`,
+          [userId]
+        );
+
+        let driverApprovalStatus: string | null = null;
+        if (normRole === 'driver') {
+          const driverRes = await tx.query(
+            `SELECT approval_status FROM drivers WHERE user_id = $1 LIMIT 1`,
+            [userId]
+          );
+          if (driverRes.rows.length > 0) {
+            driverApprovalStatus = String(driverRes.rows[0].approval_status || '').toUpperCase();
+          }
+        }
+
+        await AuditService.logAction(
+          {
+            adminId: req.user?.id,
+            adminEmail: req.user?.email || 'admin@clik2go.in',
+            action: 'REACTIVATE_USER_ACCOUNT',
+            targetType: 'user',
+            targetId: userId,
+            details: {
+              userName: targetUser.name,
+              userEmail: targetUser.email,
+              userRole: normRole,
+              previousStatus: currentStatus,
+              newStatus: 'ACTIVE',
+              driverApprovalStatus
+            },
+            clientIp: getClientIp(req)
+          },
+          tx
+        );
+
+        const roleLabel = normRole === 'driver' ? 'Driver' : 'Customer';
+        const approvalNote =
+          normRole === 'driver' &&
+          driverApprovalStatus &&
+          !['APPROVED', 'ACTIVE'].includes(driverApprovalStatus)
+            ? ` Note: Driver approval status remains ${driverApprovalStatus}.`
+            : '';
+
+        return {
+          status: 200,
+          success: true,
+          message: `${roleLabel} account reactivated successfully. They can now log in again.${approvalNote}`,
+          data: {
+            id: targetUser.id,
+            name: targetUser.name,
+            email: targetUser.email,
+            mobile: targetUser.mobile,
+            role: normRole,
+            status: 'ACTIVE',
+            driverApprovalStatus
+          }
+        };
+      });
+
+      if (txResult && txResult.error) {
+        return res.status(txResult.status || 400).json({
+          success: false,
+          error: txResult.error
+        });
+      }
+
+      return res.status(200).json({
+        success: true,
+        message: txResult.message,
+        data: txResult.data
       });
     } catch (err: any) {
       return res.status(500).json({

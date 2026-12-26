@@ -5,6 +5,7 @@ import {
   Booking, 
   FareRoute, 
   DriverAdminDetail, 
+  CustomerAdminDetail,
   SettlementOverview, 
   PlatformFinancials,
   TripBooking,
@@ -50,7 +51,7 @@ interface AdminDashboardProps {
 }
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
-  const [activeTab, setActiveTab] = useState<'overview' | 'drivers' | 'settlements' | 'routes' | 'commission' | 'bookings' | 'tripBookings' | 'ratings' | 'deletions' | 'auditLogs' | 'support'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'drivers' | 'customers' | 'settlements' | 'routes' | 'commission' | 'bookings' | 'tripBookings' | 'ratings' | 'deletions' | 'auditLogs' | 'support'>('overview');
   
   const [stats, setStats] = useState<AdminStats | null>(null);
   const [financials, setFinancials] = useState<PlatformFinancials | null>(null);
@@ -60,6 +61,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
   const [tripStatusFilter, setTripStatusFilter] = useState('all');
   const [tripQuoteInputs, setTripQuoteInputs] = useState<Record<number, number>>({});
   const [drivers, setDrivers] = useState<DriverAdminDetail[]>([]);
+  const [customers, setCustomers] = useState<CustomerAdminDetail[]>([]);
+  const [customerSearchQuery, setCustomerSearchQuery] = useState('');
+  const [isUpdatingAccountStatus, setIsUpdatingAccountStatus] = useState<number | null>(null);
   const [settlements, setSettlements] = useState<SettlementOverview | null>(null);
   const [driverRatings, setDriverRatings] = useState<RatingRecord[]>([]);
   const [routes, setRoutes] = useState<FareRoute[]>([]);
@@ -84,6 +88,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
     user_mobile: string;
     reason?: string | null;
     status: 'PENDING' | 'PROCESSED' | 'REJECTED';
+    user_account_status?: 'ACTIVE' | 'DEACTIVATED' | 'DELETED';
     requested_at: string;
     processed_at?: string | null;
     admin_notes?: string | null;
@@ -256,10 +261,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
   const loadAllData = async () => {
     setIsLoading(true);
     try {
-      const [dashRes, bookRes, drivRes, setlRes, commRes, finRes, tripRes, ratRes, delRes, autoFareRes] = await Promise.all([
+      const [dashRes, bookRes, drivRes, custRes, setlRes, commRes, finRes, tripRes, ratRes, delRes, autoFareRes] = await Promise.all([
         api.admin.getDashboard(),
         api.admin.getAllBookings(),
         api.admin.getDrivers(),
+        api.admin.getCustomers(),
         api.admin.getSettlements(),
         api.admin.getCommission(),
         api.admin.getFinancials(),
@@ -291,6 +297,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
 
       if (drivRes.success && drivRes.data) {
         setDrivers(drivRes.data);
+      }
+
+      if (custRes.success && custRes.data) {
+        setCustomers(custRes.data);
       }
 
       if (setlRes.success && setlRes.data) {
@@ -354,6 +364,42 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
       showToast(`Error: ${err.message || 'Network error'}`);
     } finally {
       setIsProcessingDeletion(null);
+    }
+  };
+
+  // Customer/Driver account deactivation & reactivation
+  const handleAccountStatusChange = async (
+    userId: number,
+    targetName: string,
+    targetRole: 'customer' | 'driver',
+    action: 'deactivate' | 'reactivate'
+  ) => {
+    const roleLabel = targetRole === 'driver' ? 'driver' : 'customer';
+    const confirmMsg =
+      action === 'reactivate'
+        ? `Are you sure you want to REACTIVATE ${roleLabel} account "${targetName}" (ID #${userId})? The existing account and all history will be preserved, and the user will be able to log in again.`
+        : `Are you sure you want to DEACTIVATE ${roleLabel} account "${targetName}" (ID #${userId})? The user will be unable to log in, and all records and history will be preserved.`;
+    if (!window.confirm(confirmMsg)) return;
+
+    setIsUpdatingAccountStatus(userId);
+    try {
+      const res =
+        action === 'reactivate'
+          ? await api.admin.reactivateUser(userId)
+          : await api.admin.deactivateUser(userId);
+      if (res.success) {
+        showToast(
+          res.message ||
+            `${roleLabel === 'driver' ? 'Driver' : 'Customer'} account ${action === 'reactivate' ? 'reactivated' : 'deactivated'} successfully.`
+        );
+        loadAllData();
+      } else {
+        showToast(`Error: ${res.error || `Failed to ${action} account.`}`);
+      }
+    } catch (err: any) {
+      showToast(`Error: ${err.message || 'Network error'}`);
+    } finally {
+      setIsUpdatingAccountStatus(null);
     }
   };
 
@@ -591,13 +637,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
             activeTab === 'drivers' ? 'bg-[#C6FF3D] text-[#0B0B0D] font-black shadow-glow-lime' : 'text-[#A1A1AA] hover:text-white'
           }`}
         >
-          <Car className="w-3.5 h-3.5 text-[#C6FF3D]" />
+          <Car className={`w-3.5 h-3.5 ${activeTab === 'drivers' ? 'text-[#0B0B0D]' : 'text-[#C6FF3D]'}`} />
           <span>Driver Management</span>
           {m?.pendingDrivers && m.pendingDrivers > 0 ? (
             <span className="px-1.5 py-0.5 bg-[#C6FF3D] text-[#0B0B0D] font-black rounded-full text-[10px] font-black">
               {m.pendingDrivers}
             </span>
           ) : null}
+        </button>
+
+        <button
+          onClick={() => setActiveTab('customers')}
+          className={`px-3.5 py-2.5 rounded-xl transition-all flex items-center gap-1.5 whitespace-nowrap ${
+            activeTab === 'customers' ? 'bg-[#C6FF3D] text-[#0B0B0D] font-black shadow-glow-lime' : 'text-[#A1A1AA] hover:text-white'
+          }`}
+        >
+          <Users className={`w-3.5 h-3.5 ${activeTab === 'customers' ? 'text-[#0B0B0D]' : 'text-[#C6FF3D]'}`} />
+          <span>Customers ({customers.length})</span>
         </button>
 
         <button
@@ -665,7 +721,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
             activeTab === 'deletions' ? 'bg-[#C6FF3D] text-[#0B0B0D] font-black shadow-glow-lime' : 'text-[#A1A1AA] hover:text-white'
           }`}
         >
-          <Trash2 className="w-3.5 h-3.5 text-[#C6FF3D]" />
+          <Trash2 className={`w-3.5 h-3.5 ${activeTab === 'deletions' ? 'text-[#0B0B0D]' : 'text-[#C6FF3D]'}`} />
           <span>Deletion Requests ({deletionRequests.length})</span>
           {pendingDeletionsCount > 0 && (
             <span className="px-1.5 py-0.5 bg-rose-500 text-white rounded-full text-[10px] font-black">
@@ -793,15 +849,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
                   <th className="px-4 py-3">License</th>
                   <th className="px-4 py-3">Payout Details</th>
                   <th className="px-4 py-3">Trips / Earnings</th>
+                  <th className="px-4 py-3">Account</th>
                   <th className="px-4 py-3">Approval Status</th>
                   <th className="px-4 py-3">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]">
+              <tbody className="divide-y divide-[#303034]">
                 {drivers.map((d) => {
                   const status = (d.approval_status || 'PENDING').toUpperCase();
+                  const accountStatus = (d.account_status || 'ACTIVE').toUpperCase();
                   return (
-                    <tr key={d.id} className="hover:bg-neutral-50 transition-colors">
+                    <tr key={d.id} className="hover:bg-[#28282C] transition-colors">
                       <td className="px-4 py-3.5">
                         <div className="font-bold text-white">{d.name}</div>
                         <div className="text-[10px] text-[#A1A1AA]">{d.mobile} • {d.email}</div>
@@ -832,6 +890,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
 
                       <td className="px-4 py-3.5 whitespace-nowrap">
                         <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase ${
+                          accountStatus === 'ACTIVE'
+                            ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                            : accountStatus === 'DEACTIVATED'
+                            ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                            : 'bg-neutral-500/20 text-neutral-300 border border-neutral-500/30'
+                        }`}>
+                          {accountStatus}
+                        </span>
+                      </td>
+
+                      <td className="px-4 py-3.5 whitespace-nowrap">
+                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase ${
                           status === 'APPROVED' || status === 'ACTIVE'
                             ? 'bg-[#C6FF3D]/10 text-[#C6FF3D] border border-[#36C98F]/40'
                             : status === 'PENDING'
@@ -843,11 +913,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
                       </td>
 
                       <td className="px-4 py-3.5 whitespace-nowrap">
-                        <div className="flex items-center gap-1.5">
-                          {status !== 'APPROVED' && (
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {status !== 'APPROVED' && status !== 'SUSPENDED' && (
                             <button
                               onClick={() => handleDriverApproval(d.id, 'APPROVED')}
-                              className="px-2.5 py-1 bg-[#C6FF3D] hover:bg-[#B5F028] text-white font-bold text-[11px] rounded-lg shadow-xs"
+                              className="px-2.5 py-1 bg-[#C6FF3D] hover:bg-[#B5F028] text-[#0B0B0D] font-bold text-[11px] rounded-lg shadow-xs"
                             >
                               Approve
                             </button>
@@ -871,9 +941,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
                           {status === 'SUSPENDED' && (
                             <button
                               onClick={() => handleDriverApproval(d.id, 'APPROVED')}
-                              className="px-2.5 py-1 bg-[#171717] hover:bg-[#262626] text-white font-bold text-[11px] rounded-lg shadow-xs"
+                              className="px-2.5 py-1 bg-[#171717] hover:bg-[#262626] text-white border border-[#303034] font-bold text-[11px] rounded-lg shadow-xs"
                             >
-                              Re-activate
+                              Restore Approval
+                            </button>
+                          )}
+                          {accountStatus === 'ACTIVE' && (
+                            <button
+                              onClick={() => handleAccountStatusChange(d.user_id, d.name, 'driver', 'deactivate')}
+                              disabled={isUpdatingAccountStatus === d.user_id}
+                              className="px-2.5 py-1 bg-rose-600/90 hover:bg-rose-500 text-white font-bold text-[11px] rounded-lg shadow-xs disabled:opacity-50"
+                            >
+                              {isUpdatingAccountStatus === d.user_id ? 'Updating...' : 'Deactivate Account'}
+                            </button>
+                          )}
+                          {accountStatus === 'DEACTIVATED' && (
+                            <button
+                              onClick={() => handleAccountStatusChange(d.user_id, d.name, 'driver', 'reactivate')}
+                              disabled={isUpdatingAccountStatus === d.user_id}
+                              className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-[11px] rounded-lg shadow-xs disabled:opacity-50"
+                            >
+                              {isUpdatingAccountStatus === d.user_id ? 'Updating...' : 'Reactivate Account'}
                             </button>
                           )}
                         </div>
@@ -884,6 +972,133 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
               </tbody>
             </table>
           </div>
+        </div>
+      )}
+
+      {/* TAB: CUSTOMER ACCOUNTS */}
+      {activeTab === 'customers' && (
+        <div className="bg-[#171719] rounded-3xl p-6 sm:p-8 border border-[#303034] shadow-card space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#303034]">
+            <div>
+              <h2 className="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+                <Users className="w-5 h-5 text-[#C6FF3D]" />
+                <span>Customer Accounts</span>
+              </h2>
+              <p className="text-xs text-[#A1A1AA]">
+                Deactivate active accounts or reactivate deactivated customer accounts while preserving all booking history
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="relative">
+                <Search className="w-3.5 h-3.5 text-[#A1A1AA] absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={customerSearchQuery}
+                  onChange={(e) => setCustomerSearchQuery(e.target.value)}
+                  placeholder="Search name, email, mobile..."
+                  className="bg-[#202023] border border-[#303034] text-xs text-white rounded-xl pl-8 pr-3 py-1.5 focus:outline-none focus:border-[#C6FF3D] w-56"
+                />
+              </div>
+              <span className="px-3 py-1 bg-[#202023] border border-[#303034] text-white text-xs font-bold rounded-xl shadow-xs">
+                {customers.length} Total Customers
+              </span>
+            </div>
+          </div>
+
+          {(() => {
+            const q = customerSearchQuery.trim().toLowerCase();
+            const filtered = q
+              ? customers.filter((c) =>
+                  String(c.id).includes(q) ||
+                  (c.name || '').toLowerCase().includes(q) ||
+                  (c.email || '').toLowerCase().includes(q) ||
+                  (c.mobile || '').toLowerCase().includes(q)
+                )
+              : customers;
+
+            if (filtered.length === 0) {
+              return (
+                <div className="py-12 text-center text-sm text-[#A1A1AA] bg-[#202023] rounded-2xl border border-[#303034]">
+                  No matching customer accounts found.
+                </div>
+              );
+            }
+
+            return (
+              <div className="overflow-x-auto rounded-2xl border border-[#303034] bg-[#202023]">
+                <table className="w-full text-left text-xs text-white min-w-[680px]">
+                  <thead className="bg-[#171719] text-[10px] uppercase font-bold text-[#A1A1AA] border-b border-[#303034]">
+                    <tr>
+                      <th className="px-4 py-3">Customer</th>
+                      <th className="px-4 py-3">Contact</th>
+                      <th className="px-4 py-3">Rides / Spent</th>
+                      <th className="px-4 py-3">Joined</th>
+                      <th className="px-4 py-3">Account Status</th>
+                      <th className="px-4 py-3 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#303034]">
+                    {filtered.map((c) => {
+                      const accountStatus = (c.status || 'ACTIVE').toUpperCase();
+                      return (
+                        <tr key={c.id} className="hover:bg-[#28282C] transition-colors">
+                          <td className="px-4 py-3.5">
+                            <div className="font-bold text-white">{c.name}</div>
+                            <div className="text-[10px] text-[#A1A1AA]">ID: #{c.id}</div>
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <div className="text-white">{c.mobile || '—'}</div>
+                            <div className="text-[10px] text-[#A1A1AA]">{c.email || '—'}</div>
+                          </td>
+                          <td className="px-4 py-3.5">
+                            <div className="font-bold text-white">{c.ride_count || 0} rides</div>
+                            <div className="text-[10px] text-[#C6FF3D] font-bold">₹{c.total_spent || 0} spent</div>
+                          </td>
+                          <td className="px-4 py-3.5 whitespace-nowrap text-[#A1A1AA]">
+                            {c.created_at ? new Date(c.created_at).toLocaleDateString() : '—'}
+                          </td>
+                          <td className="px-4 py-3.5 whitespace-nowrap">
+                            <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase ${
+                              accountStatus === 'ACTIVE'
+                                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                                : accountStatus === 'DEACTIVATED'
+                                ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                                : 'bg-neutral-500/20 text-neutral-300 border border-neutral-500/30'
+                            }`}>
+                              {accountStatus}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                            {accountStatus === 'ACTIVE' && (
+                              <button
+                                onClick={() => handleAccountStatusChange(c.id, c.name, 'customer', 'deactivate')}
+                                disabled={isUpdatingAccountStatus === c.id}
+                                className="px-2.5 py-1.5 bg-rose-600/90 hover:bg-rose-500 text-white rounded-lg text-xs font-bold transition-all disabled:opacity-50"
+                              >
+                                {isUpdatingAccountStatus === c.id ? 'Updating...' : 'Deactivate'}
+                              </button>
+                            )}
+                            {accountStatus === 'DEACTIVATED' && (
+                              <button
+                                onClick={() => handleAccountStatusChange(c.id, c.name, 'customer', 'reactivate')}
+                                disabled={isUpdatingAccountStatus === c.id}
+                                className="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition-all disabled:opacity-50"
+                              >
+                                {isUpdatingAccountStatus === c.id ? 'Updating...' : 'Reactivate'}
+                              </button>
+                            )}
+                            {accountStatus !== 'ACTIVE' && accountStatus !== 'DEACTIVATED' && (
+                              <span className="text-[10px] text-[#A1A1AA]">No action</span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            );
+          })()}
         </div>
       )}
 
@@ -1759,7 +1974,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
                 <span>Account Deletion Requests</span>
               </h2>
               <p className="text-xs text-[#A1A1AA] mt-0.5">
-                Review submitted deletion requests. Approving will permanently deactivate the user account and revoke platform access.
+                Review submitted deletion requests. Approving will deactivate the user account and revoke platform access; eligible deactivated accounts can later be reactivated by an admin.
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -1842,9 +2057,35 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
                               Reject
                             </button>
                           </div>
+                        ) : req.status === 'PROCESSED' &&
+                          (req.user_account_status || '').toUpperCase() === 'DEACTIVATED' &&
+                          ['customer', 'driver'].includes((req.user_role || '').toLowerCase()) ? (
+                          <div className="flex items-center justify-end gap-2">
+                            <span className="text-[10px] text-[#A1A1AA]">
+                              {req.processed_at ? `Deactivated ${new Date(req.processed_at).toLocaleDateString()}` : 'Deactivated'}
+                            </span>
+                            <button
+                              onClick={() =>
+                                handleAccountStatusChange(
+                                  req.user_id,
+                                  req.user_name || `User #${req.user_id}`,
+                                  req.user_role.toLowerCase() as 'customer' | 'driver',
+                                  'reactivate'
+                                )
+                              }
+                              disabled={isUpdatingAccountStatus === req.user_id}
+                              className="px-2.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold transition-all disabled:opacity-50"
+                            >
+                              {isUpdatingAccountStatus === req.user_id ? 'Updating...' : 'Reactivate'}
+                            </button>
+                          </div>
                         ) : (
                           <span className="text-[10px] text-[#A1A1AA]">
-                            {req.processed_at ? `Handled ${new Date(req.processed_at).toLocaleDateString()}` : 'Completed'}
+                            {req.status === 'PROCESSED' && (req.user_account_status || '').toUpperCase() === 'ACTIVE'
+                              ? 'Reactivated'
+                              : req.processed_at
+                              ? `Handled ${new Date(req.processed_at).toLocaleDateString()}`
+                              : 'Completed'}
                           </span>
                         )}
                       </td>
@@ -1890,6 +2131,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ navigate }) => {
                 <option value="SETTLE_PAYOUTS">Settlements</option>
                 <option value="APPROVE_ACCOUNT_DELETION">Deletion Approvals</option>
                 <option value="REJECT_ACCOUNT_DELETION">Deletion Rejections</option>
+                <option value="DEACTIVATE_USER_ACCOUNT">Account Deactivations</option>
+                <option value="REACTIVATE_USER_ACCOUNT">Account Reactivations</option>
                 <option value="UPDATE_TRIP_BOOKING_BY_OWNER">Trip Bookings</option>
               </select>
               <button
