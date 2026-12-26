@@ -309,7 +309,7 @@ export async function runSeed() {
     const adminRes = await query(
       `INSERT INTO users (name, email, mobile, password_hash, role)
        VALUES ($1, $2, $3, $4, 'admin') RETURNING id`,
-      ['Kk_Auto Admin', 'kumar@auto.com', '9876543210', adminHash]
+      ['Clik2Go Admin', 'kumar@auto.com', '9876543210', adminHash]
     );
     adminId = adminRes.rows[0].id;
 
